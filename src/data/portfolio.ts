@@ -1,0 +1,705 @@
+export interface SocialLinks {
+  github: string;
+  githubRepos: string;
+  linkedin: string;
+  email: string;
+  phone?: string;
+}
+
+export interface ProjectItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category:
+    | 'AI & Computer Vision'
+    | 'AI & Sustainability'
+    | 'Generative AI & RAG'
+    | 'EdTech Platform'
+    | 'E-Commerce'
+    | 'Deep Learning';
+  description: string;
+  technologies: string[];
+  accentFrom: string;
+  accentTo: string;
+  /** Optional screenshot URL or public asset path. Leave empty to render the bespoke interactive blueprint preview. */
+  previewImage?: string;
+  /** Verified live demo URL. Leave empty if not deployed yet. */
+  liveUrl?: string;
+  /** Verified repository URL. */
+  githubUrl?: string;
+  statusLabel: string;
+  caseStudy: {
+    overview: string;
+    problem: string;
+    architecture: string[];
+    highlights: string[];
+  };
+}
+
+export interface SkillCategory {
+  id: string;
+  label: string;
+  summary: string;
+  skills: string[];
+}
+
+export interface ExperienceItem {
+  id: string;
+  organization: string;
+  role: string;
+  period: string;
+  type: 'Work Experience' | 'Education & Teaching' | 'Technical Training' | 'Completed Training';
+  summary: string;
+  highlights: string[];
+}
+
+export interface ServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  focusTags: string[];
+  icon: 'brain' | 'layers' | 'sparkles' | 'database' | 'webhook' | 'workflow' | 'cpu';
+}
+
+export interface CertificationItem {
+  title: string;
+  issuer: string;
+  date: string;
+  certificateUrl?: string;
+}
+
+export interface AwardItem {
+  title: string;
+  organization: string;
+  period: string;
+  certificateUrl?: string;
+}
+
+export const PORTFOLIO_CONFIG = {
+  brand: {
+    fullName: 'Khawar Meherban Shah',
+    monogram: 'KMS',
+    headlineRoles: 'AI Engineer | Full-Stack Developer | Software Engineer',
+    identities: [
+      'AI Engineer / AI Developer',
+      'Full-Stack Developer',
+      'Generative AI & LLM Enthusiast',
+      'Software Engineer',
+      'STEM & Robotics Educator',
+    ],
+    primaryTagline: 'Building Intelligent Solutions. Engineering Digital Experiences.',
+    secondaryTagline: 'Where AI, Engineering & Creativity Connect.',
+    heroStatement:
+      'Transforming ideas into intelligent digital products through software engineering, AI, and creative problem-solving.',
+    location: 'Rawalpindi, Pakistan',
+    languages: ['Shina (Native)', 'Urdu (Fluent)', 'English (Fluent)'],
+    portraits: {
+      studio: '/images/profile-studio.jpg',
+      editorial: '/images/profile-portrait.jpg',
+    },
+  },
+
+  /**
+   * All external links and contact configuration are centralized here.
+   * Override via Vite environment variables (.env) or update directly.
+   */
+  links: {
+    github: 'https://github.com/khawarmeherban',
+    githubRepos: 'https://github.com/khawarmeherban?tab=repositories',
+    linkedin: 'https://www.linkedin.com/in/khawar-shah/',
+    email: import.meta.env.VITE_CONTACT_EMAIL || 'khawarmeherban@gmail.com',
+    phone: '+92 349 5116616',
+    /** Place your PDF in /public and update the path or VITE_RESUME_URL */
+    resumeUrl: import.meta.env.VITE_RESUME_URL || '/resume/Khawar_Meherban_Shah_CV.pdf',
+  } as SocialLinks & { resumeUrl: string },
+
+  /**
+   * Contact form delivery configuration:
+   * - Set VITE_CONTACT_ENDPOINT to a Formspree (https://formspree.io/f/xxxx)
+   *   or Web3Forms (https://api.web3forms.com/submit) endpoint for direct API delivery.
+   * - If left blank, the form clearly discloses email-client handoff via mailto:.
+   */
+  contact: {
+    endpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '',
+    web3formsAccessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '',
+    heading: "Have an Idea? Let's Build Something Intelligent.",
+    subheading:
+      'Open to AI engineering collaborations, full-stack product development, research opportunities, and STEM education initiatives.',
+  },
+
+  navigation: [
+    { id: 'home', label: 'Home' },
+    { id: 'about', label: 'About' },
+    { id: 'skills', label: 'Skills' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'experience', label: 'Experience' },
+    { id: 'education', label: 'Education' },
+    { id: 'contact', label: 'Contact' },
+  ],
+
+  about: {
+    paragraphs: [
+      'I am a Software Engineering graduate from Karakoram International University with three years of frontend development experience and practical project work in Artificial Intelligence, Computer Vision, and Full-Stack Development.',
+      'My journey combines software development, applied machine learning experimentation, STEM & robotics education for learners aged 5–16, and continuous technical growth.',
+      'I enjoy transforming complex problems into practical digital solutions — from real-time sign-language recognition and sustainability analytics to LLM-powered document assistants and full-stack web platforms.',
+      'My research and engineering interests include Computer Vision, Multimodal AI, Generative AI, Large Language Models, Retrieval-Augmented Generation (RAG), AI for accessibility and education, and intelligent automation.',
+    ],
+    milestones: [
+      {
+        year: '2020–2023',
+        title: 'Software Engineering & Frontend Systems',
+        detail:
+          'Delivered 15+ web applications with Vue.js and React.js at Pine Technologies while completing BSc Software Engineering at Karakoram International University.',
+      },
+      {
+        year: '2024–2025',
+        title: 'Applied AI, Computer Vision & Community Mentorship',
+        detail:
+          'Completed NAVTTC AI training (Grade A+), built real-time CV & ML systems, and began mentoring students through the Aga Khan Social Welfare Board Udaan Initiative.',
+      },
+      {
+        year: '2025–Present',
+        title: 'Generative AI, FDE Engineering & STEM Education',
+        detail:
+          'Combining Generative AI, LLM/RAG applications, and Forward Deployed Engineer (FastAPI & PostgreSQL) training with hands-on AI & robotics instruction.',
+      },
+    ],
+    focusAreas: [
+      'Computer Vision & Multimodal AI',
+      'Generative AI & LLMs',
+      'Retrieval-Augmented Generation (RAG)',
+      'Full-Stack Engineering',
+      'AI for Accessibility & Education',
+      'Intelligent Automation',
+    ],
+  },
+
+  skillCategories: [
+    {
+      id: 'programming',
+      label: 'Programming',
+      summary: 'Core languages for AI engineering, backend logic, and modern web systems.',
+      skills: ['Python', 'JavaScript', 'TypeScript', 'PHP', 'SQL'],
+    },
+    {
+      id: 'frontend',
+      label: 'Frontend',
+      summary: 'Component-driven interfaces with responsive architecture and crisp interaction.',
+      skills: ['HTML5', 'CSS3', 'React.js', 'Vue.js', 'Next.js', 'Tailwind CSS', 'Streamlit'],
+    },
+    {
+      id: 'backend',
+      label: 'Backend',
+      summary: 'Structured APIs, relational data modeling, and reliable service integration.',
+      skills: ['FastAPI', 'Flask', 'REST APIs', 'PostgreSQL', 'Firebase'],
+    },
+    {
+      id: 'ai',
+      label: 'Artificial Intelligence',
+      summary: 'Applied machine learning, computer vision, data analytics, and generative AI pipelines.',
+      skills: [
+        'Machine Learning',
+        'Generative AI',
+        'LLMs',
+        'Prompt Engineering',
+        'RAG',
+        'Gemini API',
+        'Qwen (DashScope)',
+        'OpenCV',
+        'MediaPipe',
+        'YOLOv10',
+        'TensorFlow / Keras',
+        'Scikit-learn',
+        'Pandas',
+        'NumPy',
+      ],
+    },
+    {
+      id: 'tools',
+      label: 'Tools & Technologies',
+      summary: 'Version control, analytics, containerization exposure, and embedded prototyping.',
+      skills: ['Git', 'GitHub', 'Docker', 'Arduino', 'Power BI', 'VS Code', 'Jira', 'APIs'],
+    },
+    {
+      id: 'design',
+      label: 'Design',
+      summary: 'Human-centered layouts focused on clarity, hierarchy, and accessibility.',
+      skills: ['Responsive UI', 'UX Principles', 'Modern Web Design'],
+    },
+  ] as SkillCategory[],
+
+  marqueeTech: [
+    'Python',
+    'TypeScript',
+    'React.js',
+    'Next.js',
+    'Vue.js',
+    'FastAPI',
+    'Flask',
+    'PostgreSQL',
+    'Gemini API',
+    'LLMs & RAG',
+    'OpenCV',
+    'MediaPipe',
+    'YOLOv10',
+    'TensorFlow / Keras',
+    'Scikit-learn',
+    'Docker',
+    'Tailwind CSS',
+    'Arduino',
+  ],
+
+  projects: [
+    {
+      id: 'alphahand',
+      title: 'AlphaHand',
+      subtitle: 'Real-Time American Sign Language Recognition',
+      category: 'AI & Computer Vision',
+      description:
+        'Webcam-based ASL alphabet recognition system extracting 21 hand landmarks via MediaPipe Hands, backed by a Flask ML API with temporal smoothing, sentence building, text-to-speech, Gemini-assisted correction, Roman Urdu translation, and a learning mode.',
+      technologies: [
+        'Python',
+        'Flask',
+        'MediaPipe',
+        'OpenCV',
+        'Scikit-learn',
+        'React',
+        'Tailwind CSS',
+        'Gemini API',
+      ],
+      accentFrom: '#4D8DFF',
+      accentTo: '#38BDF8',
+      previewImage: '',
+      liveUrl: 'https://alphahand.netlify.app/',
+      githubUrl: 'https://github.com/khawarmeherban/asl-alphabet-detector',
+      statusLabel: 'Live Demo Available',
+      caseStudy: {
+        overview:
+          'AlphaHand bridges communication gaps by translating live ASL hand gestures into readable sentences, spoken audio, and Roman Urdu translations directly from a webcam.',
+        problem:
+          'Isolated frame-by-frame sign classifiers suffer from jitter, inconsistent lighting, and raw character streams that are hard to read without linguistic refinement.',
+        architecture: [
+          'MediaPipe Hands and OpenCV extract 21 spatial hand landmarks with custom feature engineering.',
+          'Compared Random Forest, Extra Trees, and RBF-SVM classifiers on a held-out split; Flask API serves ranked predictions with confidence scores.',
+          'Temporal smoothing stabilizes predictions while Gemini API powers sentence correction, Roman Urdu translation, and interactive learning mode.',
+        ],
+        highlights: [
+          'Real-time webcam inference with confidence-ranked predictions and temporal smoothing.',
+          'Built-in sentence builder, text-to-speech output, Roman Urdu translation, and learning mode.',
+          'Live frontend deployed on Netlify with full open-source code on GitHub.',
+        ],
+      },
+    },
+    {
+      id: 'sustainai-tracker',
+      title: 'SustainAI Tracker',
+      subtitle: 'AI Sustainability Analytics & Forecasting for Industries',
+      category: 'AI & Sustainability',
+      description:
+        'Full-stack sustainability analytics dashboard for energy, carbon, and waste metrics across steel, concrete, and textile datasets — featuring 3–30-day linear-regression forecasting, z-score anomaly detection, scenario simulation, and a Gemini data assistant.',
+      technologies: ['Python', 'Flask', 'Pandas', 'NumPy', 'Scikit-learn', 'Gemini', 'React', 'Vite'],
+      accentFrom: '#10B981',
+      accentTo: '#4D8DFF',
+      previewImage: '',
+      liveUrl: '',
+      githubUrl: 'https://github.com/khawarmeherban/AI-Sustainability-Tracker-for-Industries',
+      statusLabel: 'Applied ML & Analytics',
+      caseStudy: {
+        overview:
+          'SustainAI Tracker converts industrial energy, carbon, and waste datasets into interactive analytics, short-term forecasts, sustainability scores, and AI-guided optimization insights.',
+        problem:
+          'Industrial sustainability reporting often relies on static spreadsheets that miss consumption anomalies and fail to simulate reduction scenarios.',
+        architecture: [
+          'Pandas and NumPy process steel, concrete, and textile datasets for standardized sustainability scoring.',
+          'Scikit-learn powers 3–30-day linear-regression forecasting alongside z-score anomaly detection.',
+          'React + Vite dashboard paired with Flask API and a Gemini-powered natural-language data assistant.',
+        ],
+        highlights: [
+          'Cross-industry benchmarking across steel, concrete, and textile operational profiles.',
+          'Interactive what-if scenario simulation and automated anomaly alerts.',
+          'Combines deterministic statistical modeling with conversational Gemini explanations.',
+        ],
+      },
+    },
+    {
+      id: 'kms-cv-chatbot',
+      title: 'KMS CV Chatbot',
+      subtitle: 'LLM Question Answering Over Uploaded Documents',
+      category: 'Generative AI & RAG',
+      description:
+        'Document Q&A assistant that parses uploaded PDF, DOCX, and TXT files, chunks and ranks text by keyword overlap, and grounds Qwen (via Alibaba Cloud DashScope) responses strictly in retrieved document context.',
+      technologies: ['Python', 'Streamlit', 'Qwen (DashScope)', 'pypdf', 'python-docx', 'RAG'],
+      accentFrom: '#8B5CF6',
+      accentTo: '#4D8DFF',
+      previewImage: '',
+      liveUrl: '',
+      githubUrl: 'https://github.com/khawarmeherban/KMS_CV_Chatbot',
+      statusLabel: 'Generative AI & Document Q&A',
+      caseStudy: {
+        overview:
+          'KMS CV Chatbot turns static CVs and documents into an interactive question-answering experience, enabling fast exploration of qualifications, projects, and technical experience.',
+        problem:
+          'Reviewing lengthy PDFs or CVs manually is time-consuming, while ungrounded LLMs risk fabricating facts not present in the source document.',
+        architecture: [
+          'Document ingestion pipeline parses PDF, DOCX, and TXT uploads via pypdf and python-docx.',
+          'Chunking and keyword-overlap ranking select the most relevant passages per user query.',
+          'Grounded prompting routes selected context to Qwen via Alibaba Cloud DashScope inside a Streamlit UI.',
+        ],
+        highlights: [
+          'Supports multi-format document uploads (PDF, DOCX, TXT).',
+          'Strict grounding prompt keeps answers faithful to uploaded resume/document content.',
+          'Clean, reproducible Python & Streamlit codebase on GitHub.',
+        ],
+      },
+    },
+    {
+      id: 'face-attendance',
+      title: 'Face-Recognition Attendance System',
+      subtitle: 'Real-Time YOLOv10 Classroom Attendance Pipeline',
+      category: 'AI & Computer Vision',
+      description:
+        'Real-time face-detection and automated attendance logging pipeline built with YOLOv10 and OpenCV — benchmarked at 5 FPS and tested with a class of 19 students with automated Excel reporting.',
+      technologies: ['Python', 'YOLOv10', 'OpenCV', 'Excel'],
+      accentFrom: '#38BDF8',
+      accentTo: '#6366F1',
+      previewImage: '',
+      liveUrl: '',
+      githubUrl: 'https://github.com/khawarmeherban',
+      statusLabel: 'Computer Vision Prototype',
+      caseStudy: {
+        overview:
+          'Automates classroom attendance capture through real-time computer vision, reducing manual roll-call overhead and exporting structured attendance sheets automatically.',
+        problem:
+          'Manual classroom attendance is slow and error-prone, while heavy recognition pipelines often struggle to run smoothly on standard classroom hardware.',
+        architecture: [
+          'YOLOv10 and OpenCV perform live face detection at 5 FPS on standard webcam streams.',
+          'Student identity matching logs timestamped attendance records automatically.',
+          'Exports clean, ready-to-use Excel attendance reports per session.',
+        ],
+        highlights: [
+          'Tested in a real classroom setting with 19 students.',
+          'Automated Excel report generation with zero manual transcription.',
+          'Lightweight Python + OpenCV pipeline designed for accessible hardware.',
+        ],
+      },
+    },
+    {
+      id: 'dar-ul-ilm',
+      title: 'Dar-ul-Ilm Institute',
+      subtitle: 'Modern Educational Web Platform',
+      category: 'EdTech Platform',
+      description:
+        'A structured, modern educational web platform engineered with Next.js and TypeScript to present academic programs, institutional identity, and student resources cleanly.',
+      technologies: ['Next.js', 'TypeScript', 'React.js', 'Tailwind CSS', 'Responsive UI'],
+      accentFrom: '#4D8DFF',
+      accentTo: '#8B5CF6',
+      previewImage: '',
+      liveUrl: 'https://www.darulilmofficial.com/',
+      githubUrl: 'https://github.com/khawarmeherban?tab=repositories',
+      statusLabel: 'Live Platform',
+      caseStudy: {
+        overview:
+          'Dar-ul-Ilm Institute provides an accessible, fast-loading digital presence for an educational institution with clear information architecture across desktop and mobile.',
+        problem:
+          'Educational institutions often rely on outdated, slow websites that make program discovery and mobile navigation frustrating for students and parents.',
+        architecture: [
+          'Next.js and TypeScript deliver type-safe, SEO-friendly page architecture.',
+          'Modular UI components ensure consistent visual hierarchy across program and info pages.',
+          'Mobile-first responsive design supports broad accessibility on everyday devices.',
+        ],
+        highlights: [
+          'Clean editorial presentation tailored for academic clarity.',
+          'Strongly typed component and content structure in TypeScript.',
+          'Optimized performance and intuitive navigation flow.',
+        ],
+      },
+    },
+    {
+      id: 'novamart',
+      title: 'NovaMart',
+      subtitle: 'Multi-Vendor E-Commerce Marketplace',
+      category: 'E-Commerce',
+      description:
+        'A multi-vendor e-commerce marketplace engineered with product catalog management, seller workflows, structured categories, order processing, and COD-oriented business logic.',
+      technologies: ['React.js', 'REST APIs', 'PostgreSQL', 'Tailwind CSS', 'Full-Stack'],
+      accentFrom: '#6366F1',
+      accentTo: '#EC4899',
+      previewImage: '',
+      liveUrl: '',
+      githubUrl: 'https://github.com/khawarmeherban',
+      statusLabel: 'Marketplace Architecture',
+      caseStudy: {
+        overview:
+          'NovaMart models a real-world multi-vendor retail ecosystem tailored for Cash-on-Delivery (COD) regional commerce, connecting multiple sellers and buyers under one storefront.',
+        problem:
+          'Standard single-vendor templates lack seller isolation, structured category management, and COD order-verification flows required in emerging e-commerce markets.',
+        architecture: [
+          'Multi-vendor domain model supporting seller onboarding, inventory, and category trees.',
+          'Order lifecycle management designed specifically around COD fulfillment workflows.',
+          'Responsive storefront and management views with clean state separation.',
+        ],
+        highlights: [
+          'Dedicated seller product management and category organization.',
+          'End-to-end cart, checkout, and COD order tracking structure.',
+          'Scalable architecture ready for multi-merchant operations.',
+        ],
+      },
+    },
+  ] as ProjectItem[],
+
+  experiences: [
+    {
+      id: 'pine-technologies',
+      organization: 'Pine Technologies Pvt Ltd',
+      role: 'Frontend Developer (Gilgit, Pakistan)',
+      period: '2020 – 2023',
+      type: 'Work Experience',
+      summary:
+        'Progressed from front-end intern to contracted developer, delivering 15+ production web applications within Agile teams.',
+      highlights: [
+        'Delivered 15+ web applications with Vue.js, React.js, PHP, HTML, and CSS.',
+        'Integrated REST APIs and collaborated across Agile engineering workflows.',
+        'Progressed from front-end internship to a contracted developer role.',
+        'Served as internal instructor for a six-month HTML/CSS/JavaScript training cohort.',
+      ],
+    },
+    {
+      id: 'bellmedex',
+      organization: 'Bellmedex',
+      role: 'Medical Billing Executive',
+      period: 'October 2024 – June 2026',
+      type: 'Work Experience',
+      summary:
+        'Managed structured healthcare revenue cycle operations with strong attention to compliance, accuracy, and operational workflows.',
+      highlights: [
+        'Revenue cycle management across healthcare billing pipelines.',
+        'Claims processing and accounts receivable follow-up.',
+        'Verification of benefits (VOB) and payer coordination.',
+        'Denial management and structured healthcare billing workflows.',
+      ],
+    },
+    {
+      id: 'learnobots',
+      organization: 'LearnOBots',
+      role: 'STEM & AI Educator (Islamabad, Pakistan)',
+      period: 'April 2025 – June 2026',
+      type: 'Education & Teaching',
+      summary:
+        'Designed and delivered hands-on STEAM, AI, prompt-engineering, and robotics learning activities for learners aged 5–16 in a government education project.',
+      highlights: [
+        'Delivered AI, STEAM, and Arduino-based robotics education for Grade 1 to Matric.',
+        'Introduced practical prompt engineering through project-based learning.',
+        'Supervised student teams for the STEM Exhibition Competition (Federal Directorate of Education × LearnObots).',
+      ],
+    },
+    {
+      id: 'edversity',
+      organization: 'RapidDev × Edversity',
+      role: 'Forward Deployed Engineer (FDE) — AI Training Programme',
+      period: 'Oct 2026 – Jan 2027 (In Progress)',
+      type: 'Technical Training',
+      summary:
+        'Intensive three-month project-based AI & backend engineering programme focused on production Python services, APIs, and relational databases.',
+      highlights: [
+        'Backend development with FastAPI, REST APIs, Pydantic Settings, and SQLModel.',
+        'PostgreSQL database design, Alembic migrations, testing, and type checking.',
+        'Planned programme modules include authentication, deployment, Docker, and GitHub Actions.',
+      ],
+    },
+    {
+      id: 'alibaba-cloud',
+      organization: 'Alibaba Cloud AI × Bano Qabil',
+      role: 'AI & Generative AI Training',
+      period: '2026',
+      type: 'Completed Training',
+      summary:
+        'Completed structured 2–3 month AI training covering LLM fundamentals, generative AI, prompt engineering, RAG concepts, and Alibaba Cloud AI tools.',
+      highlights: [
+        'Hands-on exposure to Qwen models, DashScope API, and Alibaba Cloud Model Studio.',
+        'Covered LLM fundamentals, prompt engineering, and Retrieval-Augmented Generation concepts.',
+      ],
+    },
+    {
+      id: 'navttc-ai',
+      organization: 'NAVTTC · Corvit Networks, Rawalpindi',
+      role: 'Artificial Intelligence (ML, Deep Learning & Communication) — Grade A+',
+      period: 'Dec 2024 – Feb 2025',
+      type: 'Completed Training',
+      summary:
+        'Completed intensive national AI training with Grade A+, covering machine learning, deep learning foundations, and practical computer-vision dataset and model development.',
+      highlights: [
+        'Achieved Grade A+ across Machine Learning, Deep Learning, and Technical Communication.',
+        'Built practical computer-vision datasets and neural network prototypes.',
+      ],
+    },
+  ] as ExperienceItem[],
+
+  education: {
+    degree: 'BSc Software Engineering',
+    institution: 'Karakoram International University (KIU), Gilgit, Pakistan',
+    cgpa: '3.03 / 4.00',
+    percentage: '66.07% · 134 Credit Hours',
+    graduationYear: '2018 – 2022 (Result Declared Oct 2023)',
+    thesis: {
+      title: 'GB Online Complaint Reporting System',
+      description:
+        'A web platform for submitting and tracking public complaints in Gilgit-Baltistan featuring role-based citizen, police, operator, and administrator portals, Firebase authentication, case assignment, status tracking, document upload, and analytics.',
+      supervisor: 'Sajid Hussain',
+    },
+    focus: [
+      'Artificial Intelligence, Big Data Analytics & Fundamentals of Data Mining',
+      'Data Structures & Algorithms, Database Systems & Data Warehousing',
+      'Cloud Computing, Software Engineering & Human-Computer Interaction',
+      'Linear Algebra, Probability & Statistics, Discrete Structures & Operational Research',
+    ],
+    certifications: [
+      {
+        title: 'Start Writing Prompts like a Pro',
+        issuer: 'Google · Coursera',
+        date: 'Nov 2026',
+        certificateUrl: '/certificates/google-start-writing-prompts.pdf',
+      },
+      {
+        title: 'Crash Course on Python',
+        issuer: 'Google · Coursera',
+        date: 'Oct 2026',
+        certificateUrl: '/certificates/google-crash-course-python.pdf',
+      },
+      {
+        title: 'Artificial Intelligence (ML, Deep Learning & Communication) — Grade A+',
+        issuer: 'NAVTTC · Corvit Networks',
+        date: 'Mar 2025',
+        certificateUrl: '/certificates/navttc-ai-grade-a-plus.pdf',
+      },
+      {
+        title: 'STEAM, Computer Science & Entrepreneurship Training',
+        issuer: 'LearnOBots × IST',
+        date: '2025',
+        certificateUrl: '/certificates/learnobots-steam-cs-training.pdf',
+      },
+      {
+        title: 'Python Essentials 2',
+        issuer: 'Cisco Networking Academy & OpenEDG',
+        date: 'Feb 2025',
+        certificateUrl: '/certificates/cisco-python-essentials-2.pdf',
+      },
+      {
+        title: 'Introduction to Data Science',
+        issuer: 'Cisco Networking Academy',
+        date: 'Feb 2025',
+        certificateUrl: '/certificates/cisco-intro-data-science.pdf',
+      },
+      {
+        title: 'English for IT 1',
+        issuer: 'Cisco Networking Academy & OpenEDG',
+        date: 'Feb 2025',
+        certificateUrl: '/certificates/cisco-english-for-it-1.pdf',
+      },
+      {
+        title: 'Programming for Everybody (Python)',
+        issuer: 'University of Michigan · Coursera',
+        date: 'Aug 2023',
+      },
+      {
+        title: 'Freelancers Skills Workshop',
+        issuer: 'PSEB · Tech Destination Pakistan',
+        date: '2022',
+        certificateUrl: '/certificates/pseb-freelancers-workshop-2022.pdf',
+      },
+    ] as CertificationItem[],
+    awards: [
+      {
+        title: 'OMLAS Champion',
+        organization: 'One Million Leaders Asia Fellowship Programme',
+        period: 'Nov – Dec 2025',
+        certificateUrl: '/certificates/omlas-champion-2025.jpg',
+      },
+      {
+        title: 'Member (No. 504337)',
+        organization: 'International Association of Engineers (IAENG) — AI & CS Societies',
+        period: 'Since Jan 2025',
+        certificateUrl: '/certificates/iaeng-membership-504337.pdf',
+      },
+      {
+        title: 'Microsoft Imagine Cup 2020',
+        organization: 'National Participant — Team KIU, Pakistan',
+        period: '2020',
+        certificateUrl: '/certificates/microsoft-imagine-cup-2020.pdf',
+      },
+    ] as AwardItem[],
+  },
+
+  community: {
+    organization: 'Aga Khan Social Welfare Board',
+    initiative: 'Udaan Education Initiative · Rawalpindi (2024 – Present)',
+    summary:
+      'Contributing to educational access and technical literacy by mentoring students academically and supporting volunteer mentors in a community education programme.',
+    contributions: [
+      'Supporting educational development for learners in the community.',
+      'Mentoring underprivileged students toward stronger academic confidence.',
+      'Providing mathematics and foundational academic support.',
+      'Building practical technical and digital literacy skills.',
+      'Raising awareness of STEM fields and emerging technologies.',
+      'Supporting volunteer mentors and collaborative learning activities.',
+    ],
+  },
+
+  services: [
+    {
+      id: 'ai-apps',
+      title: 'AI Application Development',
+      description:
+        'Designing and engineering end-to-end software applications powered by machine learning, computer vision, and intelligent decision pipelines.',
+      focusTags: ['Python', 'Computer Vision', 'Applied ML'],
+      icon: 'brain',
+    },
+    {
+      id: 'fullstack',
+      title: 'Full-Stack Web Development',
+      description:
+        'Building responsive, maintainable web platforms with modern frontend frameworks, structured backend APIs, and relational databases.',
+      focusTags: ['React / Next.js', 'FastAPI / Flask', 'PostgreSQL'],
+      icon: 'layers',
+    },
+    {
+      id: 'genai',
+      title: 'Generative AI Solutions',
+      description:
+        'Developing practical Generative AI prototypes and assistants with thoughtful prompt engineering and grounded user experiences.',
+      focusTags: ['Gemini API', 'Qwen / DashScope', 'Prompt Engineering'],
+      icon: 'sparkles',
+    },
+    {
+      id: 'llm-rag',
+      title: 'LLM & RAG Applications',
+      description:
+        'Creating Retrieval-Augmented Generation workflows that connect Large Language Models to structured documents and domain knowledge.',
+      focusTags: ['LLMs', 'Document Chunking', 'Grounded Q&A'],
+      icon: 'database',
+    },
+    {
+      id: 'api-dev',
+      title: 'API Development & Integration',
+      description:
+        'Architecting clean REST APIs, integrating third-party AI and data services, and ensuring reliable frontend-to-backend communication.',
+      focusTags: ['FastAPI', 'REST APIs', 'SQLModel'],
+      icon: 'webhook',
+    },
+    {
+      id: 'automation',
+      title: 'Automation & Intelligent Workflows',
+      description:
+        'Streamlining repetitive operational and analytical processes through Python scripting, data pipelines, and AI-assisted tooling.',
+      focusTags: ['Python', 'Data Pipelines', 'Analytics'],
+      icon: 'workflow',
+    },
+    {
+      id: 'stem-edu',
+      title: 'STEM & Robotics Education',
+      description:
+        'Guiding students through project-based learning in robotics, Arduino fundamentals, coding literacy, and responsible AI concepts.',
+      focusTags: ['Arduino', 'Robotics', 'Project-Based Learning'],
+      icon: 'cpu',
+    },
+  ] as ServiceItem[],
+};
