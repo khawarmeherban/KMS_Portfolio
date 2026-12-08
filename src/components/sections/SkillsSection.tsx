@@ -1,10 +1,21 @@
-import { lazy, Suspense, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Brain, Code2, Database, Layout, Palette, Wrench } from 'lucide-react';
-import { PORTFOLIO_CONFIG } from '../../data/portfolio';
+import { useMemo, useState } from 'react';
+import {
+  Brain,
+  Code2,
+  Cpu,
+  Database,
+  Layers,
+  Layout,
+  Palette,
+  Sparkles,
+  Video,
+  Webhook,
+  Workflow,
+  Wrench,
+} from 'lucide-react';
+import { PORTFOLIO_CONFIG, type ServiceItem } from '../../data/portfolio';
 import { SectionHeading } from '../ui/SectionHeading';
-
-const SkillsClusterScene = lazy(() => import('../three/SkillsClusterScene'));
+import { SkillWordSphere } from '../ui/SkillWordSphere';
 
 const CATEGORY_ICONS: Record<string, typeof Code2> = {
   programming: Code2,
@@ -13,60 +24,85 @@ const CATEGORY_ICONS: Record<string, typeof Code2> = {
   ai: Brain,
   tools: Wrench,
   design: Palette,
+  content: Video,
+};
+
+const SERVICE_ICONS: Record<ServiceItem['icon'], typeof Brain> = {
+  brain: Brain,
+  layers: Layers,
+  sparkles: Sparkles,
+  database: Database,
+  webhook: Webhook,
+  workflow: Workflow,
+  cpu: Cpu,
 };
 
 export function SkillsSection() {
-  const [activeCategory, setActiveCategory] = useState<string>('all');
-  const { skillCategories, marqueeTech } = PORTFOLIO_CONFIG;
+  const { skillCategories, services } = PORTFOLIO_CONFIG;
+  const [hoveredCategoryId, setHoveredCategoryId] = useState<string | null>(null);
+  const [pinnedCategoryId, setPinnedCategoryId] = useState<string | null>(null);
 
-  const visibleCategories =
-    activeCategory === 'all'
-      ? skillCategories
-      : skillCategories.filter((cat) => cat.id === activeCategory);
+  const activeCategoryId = hoveredCategoryId ?? pinnedCategoryId;
+
+  const allSkillWords = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const cat of skillCategories) {
+      for (const skill of cat.skills) {
+        if (!seen.has(skill)) {
+          seen.add(skill);
+          list.push(skill);
+        }
+      }
+    }
+    return list;
+  }, [skillCategories]);
+
+  const activeCategory = useMemo(
+    () => skillCategories.find((c) => c.id === activeCategoryId) ?? null,
+    [activeCategoryId, skillCategories]
+  );
+
+  const handleSelectWord = (word: string) => {
+    const owner = skillCategories.find((c) => c.skills.includes(word));
+    if (owner) {
+      setPinnedCategoryId((prev) => (prev === owner.id ? null : owner.id));
+    }
+  };
 
   return (
-    <section id="skills" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+    <section id="skills" className="relative z-10 py-20 sm:py-28">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <SectionHeading
-          index="02"
-          eyebrow="Technical Skills"
-          title="Tools, frameworks, and AI foundations I build with."
-          description="Organized by engineering discipline — focused on real-world application across software systems, machine learning, and modern web interfaces."
+          eyebrow="Skills and services"
+          title="Tools, frameworks, AI, and content creation"
+          description="Drag the 3D skill sphere to explore my full stack — hover or click any discipline to spotlight its skills on the globe."
         />
 
-        {/* Category Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="Filter technical skills by category"
-          className="mb-10 flex flex-wrap gap-2.5"
-        >
+        <div className="mb-6 flex flex-wrap gap-2">
           <button
             type="button"
-            role="tab"
-            aria-selected={activeCategory === 'all'}
-            onClick={() => setActiveCategory('all')}
-            className={`rounded-full px-4 py-2 text-xs font-medium transition-all sm:text-sm ${
-              activeCategory === 'all'
-                ? 'bg-[#4D8DFF] text-white shadow-[0_8px_24px_-6px_rgba(77,141,255,0.65)]'
-                : 'border border-white/10 bg-[#101827]/70 text-[#929BAC] hover:border-[#4D8DFF]/40 hover:text-[#F5F7FA]'
+            onClick={() => setPinnedCategoryId(null)}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+              pinnedCategoryId === null
+                ? 'bg-[var(--teal)] text-[var(--teal-contrast)]'
+                : 'border border-[var(--border)] bg-[var(--surface-glass-strong)] text-[var(--muted)] hover:border-[var(--teal)] hover:text-[var(--text)]'
             }`}
           >
-            All Disciplines
+            All ({allSkillWords.length})
           </button>
           {skillCategories.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.id] || Code2;
-            const selected = activeCategory === cat.id;
+            const isPinned = pinnedCategoryId === cat.id;
             return (
               <button
                 key={cat.id}
                 type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setActiveCategory(cat.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium transition-all sm:text-sm ${
-                  selected
-                    ? 'bg-[#4D8DFF] text-white shadow-[0_8px_24px_-6px_rgba(77,141,255,0.65)]'
-                    : 'border border-white/10 bg-[#101827]/70 text-[#929BAC] hover:border-[#4D8DFF]/40 hover:text-[#F5F7FA]'
+                onClick={() => setPinnedCategoryId((prev) => (prev === cat.id ? null : cat.id))}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                  isPinned
+                    ? 'bg-[var(--teal)] text-[var(--teal-contrast)]'
+                    : 'border border-[var(--border)] bg-[var(--surface-glass-strong)] text-[var(--muted)] hover:border-[var(--teal)] hover:text-[var(--text)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -76,103 +112,115 @@ export function SkillsSection() {
           })}
         </div>
 
-        {/* Main Grid: Skill Cards + 3D Floating Skill Object */}
-        <div className="grid items-start gap-8 lg:grid-cols-12">
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-8">
-            <AnimatePresence mode="popLayout">
-              {visibleCategories.map((category) => {
-                const Icon = CATEGORY_ICONS[category.id] || Code2;
-                return (
-                  <motion.div
-                    key={category.id}
-                    layout
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.35 }}
-                    className={`glass-panel glass-panel-hover rounded-3xl p-6 ${
-                      visibleCategories.length === 1 ? 'sm:col-span-2' : ''
-                    }`}
-                  >
-                    <div className="mb-4 flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#4D8DFF]/25 bg-[#4D8DFF]/10 text-[#4D8DFF]">
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold text-[#F5F7FA]">{category.label}</h3>
-                        <p className="text-xs text-[#929BAC]">{category.skills.length} technologies</p>
-                      </div>
-                    </div>
-
-                    <p className="mb-5 text-sm leading-relaxed text-[#929BAC]">{category.summary}</p>
-
-                    <div className="flex flex-wrap gap-2">
-                      {category.skills.map((skill) => (
-                        <span
-                          key={skill}
-                          className="rounded-xl border border-white/[0.08] bg-[#080B12]/70 px-3 py-1.5 font-mono text-xs text-[#E2E8F0] transition-colors hover:border-[#4D8DFF]/45 hover:text-[#9AC0FF]"
-                        >
-                          {skill}
-                        </span>
-                      ))}
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
+        <div className="grid items-start gap-6 lg:grid-cols-12">
+          <div className="lg:sticky lg:top-24 lg:col-span-5">
+            <SkillWordSphere
+              words={allSkillWords}
+              highlightedWords={activeCategory?.skills ?? []}
+              activeLabel={activeCategory?.label}
+              onSelectWord={handleSelectWord}
+            />
           </div>
 
-          {/* 3D Interactive Skill Cluster Card */}
-          <div className="glass-panel relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 lg:sticky lg:top-28 lg:col-span-4">
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.2em] text-[#4D8DFF] uppercase">
-                3D Stack Polyhedron
-              </p>
-              <h3 className="mt-1.5 text-xl font-semibold text-[#F5F7FA]">
-                {activeCategory === 'all'
-                  ? 'Full-Stack & AI Ecosystem'
-                  : skillCategories.find((c) => c.id === activeCategory)?.label}
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#929BAC]">
-                Select any discipline filter to inspect the technologies across my engineering workflow.
-              </p>
-            </div>
-
-            <div className="my-4 h-64 w-full sm:h-72">
-              <Suspense
-                fallback={
-                  <div className="flex h-full items-center justify-center">
-                    <div className="h-36 w-36 rounded-2xl border border-[#4D8DFF]/25 bg-[#080B12]/50 animate-pulse" />
+          <div className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {skillCategories.map((category, idx) => {
+              const Icon = CATEGORY_ICONS[category.id] || Code2;
+              const isSelected = activeCategoryId === category.id;
+              const isLastOdd =
+                skillCategories.length % 2 === 1 && idx === skillCategories.length - 1;
+              return (
+                <article
+                  key={category.id}
+                  data-no-canvas-drag="true"
+                  onMouseEnter={() => setHoveredCategoryId(category.id)}
+                  onMouseLeave={() => setHoveredCategoryId(null)}
+                  onClick={() =>
+                    setPinnedCategoryId((prev) => (prev === category.id ? null : category.id))
+                  }
+                  className={`alpine-panel cursor-pointer rounded-2xl p-5 ${
+                    isSelected ? 'ring-2 ring-[var(--apricot)]' : ''
+                  } ${isLastOdd ? 'sm:col-span-2' : ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--teal)]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <h3 className="heading-3d-sm text-base text-[var(--text)] sm:text-lg">
+                        {category.label}
+                      </h3>
+                    </div>
+                    <span className="alpine-chip rounded-full px-2.5 py-0.5 text-xs font-bold text-[var(--teal)]">
+                      {category.skills.length}
+                    </span>
                   </div>
-                }
-              >
-                <SkillsClusterScene activeCategory={activeCategory} />
-              </Suspense>
-            </div>
 
-            <div className="flex items-center justify-between border-t border-white/[0.08] pt-4 font-mono text-[11px] text-[#929BAC]">
-              <span>Interactive WebGL</span>
-              <span className="text-[#8B5CF6]">
-                {visibleCategories.reduce((acc, cat) => acc + cat.skills.length, 0)} technologies
-              </span>
-            </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[var(--muted)]">
+                    {category.summary}
+                  </p>
+
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {category.skills.map((skill) => (
+                      <span
+                        key={skill}
+                        className="alpine-chip rounded-md px-2 py-0.5 text-xs font-semibold"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
 
-        {/* Animated Technology Marquee */}
-        <div className="relative mt-14 overflow-hidden rounded-2xl border border-white/[0.07] bg-[#101827]/45 py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#080B12] to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#080B12] to-transparent" />
-          <div className="animate-marquee flex items-center gap-4">
-            {[...marqueeTech, ...marqueeTech].map((item, idx) => (
-              <span
-                key={`${item}-${idx}`}
-                className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/[0.08] bg-[#080B12]/70 px-4 py-1.5 font-mono text-xs text-[#CBD5E1]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#4D8DFF]" />
-                {item}
-              </span>
-            ))}
+        <div className="mt-16">
+          <h3 className="heading-3d-sm mb-6 text-2xl text-[var(--text)] sm:text-3xl">
+            What I build and teach
+          </h3>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {services.map((service, idx) => {
+              const Icon = SERVICE_ICONS[service.icon];
+              const isLast = idx === services.length - 1;
+              return (
+                <article
+                  key={service.id}
+                  data-no-canvas-drag="true"
+                  className={`alpine-panel flex flex-col justify-between rounded-2xl p-5 sm:p-6 ${
+                    isLast ? 'sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-8' : ''
+                  }`}
+                >
+                  <div className={isLast ? 'lg:flex lg:items-start lg:gap-4' : ''}>
+                    <div className="mb-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--teal)] lg:mb-0">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <div className={isLast ? '' : 'lg:mt-4'}>
+                      <h4 className="heading-3d-sm text-lg text-[var(--text)]">{service.title}</h4>
+                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+                        {service.description}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3.5 ${
+                      isLast ? 'lg:mt-0 lg:shrink-0 lg:border-t-0 lg:pt-0' : ''
+                    }`}
+                  >
+                    {service.focusTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="alpine-chip rounded-md px-2.5 py-1 text-xs font-semibold"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </div>

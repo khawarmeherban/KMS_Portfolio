@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,10 +14,9 @@
     />
     <meta name="author" content="Khawar Meherban Shah" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#080B12" />
+    <meta name="theme-color" content="#eef4f5" />
     <link rel="canonical" href="https://khawarmeherban.github.io/KMS_Portfolio/" />
 
-    <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://khawarmeherban.github.io/KMS_Portfolio/" />
     <meta property="og:site_name" content="Khawar Meherban Shah" />
@@ -30,7 +29,6 @@
     <meta property="og:image" content="https://khawarmeherban.github.io/KMS_Portfolio/images/profile-studio.jpg" />
     <meta property="og:image:alt" content="Khawar Meherban Shah — AI Engineer & Full-Stack Developer" />
 
-    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Khawar Meherban Shah — AI Engineer & Full-Stack Developer" />
     <meta
@@ -39,7 +37,6 @@
     />
     <meta name="twitter:image" content="https://khawarmeherban.github.io/KMS_Portfolio/images/profile-studio.jpg" />
 
-    <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -78,14 +75,23 @@
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('kms-theme');
+          var theme = saved === 'night' || saved === 'day'
+            ? saved
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'night'
+              : 'day';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'day');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#080B12] text-[#F5F7FA] antialiased selection:bg-[#4D8DFF]/30 selection:text-[#F5F7FA]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

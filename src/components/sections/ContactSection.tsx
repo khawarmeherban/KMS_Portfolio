@@ -1,19 +1,16 @@
-import { lazy, Suspense, useState, type FormEvent } from 'react';
-import { motion } from 'framer-motion';
+import { useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
   CheckCircle2,
+  Flag,
   Github,
   Linkedin,
   Mail,
   Send,
 } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../../data/portfolio';
-import { MagneticButton } from '../ui/MagneticButton';
 import { SectionHeading } from '../ui/SectionHeading';
-
-const ContactGlobeScene = lazy(() => import('../three/ContactGlobeScene'));
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'mailto_opened' | 'error';
 
@@ -37,7 +34,6 @@ export function ContactSection() {
       return;
     }
 
-    // If a real endpoint (Formspree, Web3Forms, or custom API) is configured, POST directly
     if (hasEndpoint) {
       setStatus('submitting');
       setFeedback('');
@@ -81,7 +77,6 @@ export function ContactSection() {
       return;
     }
 
-    // Transparent mailto fallback when no backend endpoint is configured
     const mailSubject = encodeURIComponent(
       subject.trim() || `Portfolio Collaboration Inquiry — ${name.trim()}`
     );
@@ -96,211 +91,172 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative py-24 sm:py-32">
-      <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <SectionHeading
-          index="08"
-          eyebrow="Contact"
-          title={contact.heading}
-          description={contact.subheading}
-        />
+    <section id="contact" className="relative z-10 py-20 pb-28 sm:py-28 sm:pb-36">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="grid items-start gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <SectionHeading
+              eyebrow="Summit · Contact"
+              title="Let's build something intelligent"
+              description={contact.subheading}
+            />
 
-        <div className="grid items-stretch gap-8 lg:grid-cols-12">
-          {/* Left column: 3D Globe + Direct Channels */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6 }}
-            className="glass-panel flex flex-col justify-between overflow-hidden rounded-3xl p-6 sm:p-8 lg:col-span-5"
-          >
-            <div>
-              <p className="font-mono text-xs tracking-[0.2em] text-[#4D8DFF] uppercase">
-                Direct Channels
-              </p>
-              <h3 className="mt-2 text-2xl font-semibold text-[#F5F7FA]">
-                Let’s connect & collaborate.
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#929BAC]">
-                Reach out for AI engineering projects, full-stack web applications, technical
-                collaborations, or STEM mentorship initiatives.
-              </p>
-            </div>
-
-            <div className="my-4 h-56 w-full sm:h-64">
-              <Suspense
-                fallback={
-                  <div className="flex h-full items-center justify-center">
-                    <div className="h-40 w-40 rounded-full border border-[#4D8DFF]/25 bg-[#080B12]/50 animate-pulse" />
+            <div data-no-canvas-drag="true" className="alpine-panel rounded-2xl p-6 sm:p-8">
+              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-1.5 block text-xs font-bold text-[var(--text)]"
+                    >
+                      Your name *
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Alex Rivera"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                    />
                   </div>
-                }
-              >
-                <ContactGlobeScene />
-              </Suspense>
-            </div>
 
-            <div className="space-y-3">
-              <a
-                href={`mailto:${links.email}`}
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#080B12]/70 px-4 py-3.5 text-sm text-[#F5F7FA] transition-colors hover:border-[#4D8DFF]/50"
-              >
-                <span className="flex items-center gap-3 truncate">
-                  <Mail className="h-4 w-4 shrink-0 text-[#4D8DFF]" />
-                  <span className="truncate font-mono text-xs sm:text-sm">{links.email}</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 shrink-0 text-[#929BAC]" />
-              </a>
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-1.5 block text-xs font-bold text-[var(--text)]"
+                    >
+                      Email address *
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="alex@company.com"
+                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                    />
+                  </div>
+                </div>
 
-              <a
-                href={links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#080B12]/70 px-4 py-3.5 text-sm text-[#F5F7FA] transition-colors hover:border-[#4D8DFF]/50"
-              >
-                <span className="flex items-center gap-3">
-                  <Linkedin className="h-4 w-4 text-[#4D8DFF]" />
-                  <span>LinkedIn · khawar-shah</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 text-[#929BAC]" />
-              </a>
-
-              <a
-                href={links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl border border-white/10 bg-[#080B12]/70 px-4 py-3.5 text-sm text-[#F5F7FA] transition-colors hover:border-[#4D8DFF]/50"
-              >
-                <span className="flex items-center gap-3">
-                  <Github className="h-4 w-4 text-[#8B5CF6]" />
-                  <span>GitHub · khawarmeherban</span>
-                </span>
-                <ArrowUpRight className="h-4 w-4 text-[#929BAC]" />
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right column: Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.6, delay: 0.08 }}
-            className="glass-panel rounded-3xl p-6 sm:p-8 lg:col-span-7"
-          >
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-              <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label
-                    htmlFor="contact-name"
-                    className="mb-2 block font-mono text-xs tracking-wider text-[#929BAC] uppercase"
+                    htmlFor="contact-subject"
+                    className="mb-1.5 block text-xs font-bold text-[var(--text)]"
                   >
-                    Your Name *
+                    Subject
                   </label>
                   <input
-                    id="contact-name"
+                    id="contact-subject"
                     type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Rivera"
-                    className="w-full rounded-2xl border border-white/10 bg-[#080B12]/80 px-4 py-3.5 text-sm text-[#F5F7FA] placeholder-[#64748B] outline-none transition-colors focus:border-[#4D8DFF]"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder="AI project collaboration or full-stack opportunity"
+                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="contact-email"
-                    className="mb-2 block font-mono text-xs tracking-wider text-[#929BAC] uppercase"
+                    htmlFor="contact-message"
+                    className="mb-1.5 block text-xs font-bold text-[var(--text)]"
                   >
-                    Email Address *
+                    Message *
                   </label>
-                  <input
-                    id="contact-email"
-                    type="email"
+                  <textarea
+                    id="contact-message"
+                    rows={4}
                     required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="alex@company.com"
-                    className="w-full rounded-2xl border border-white/10 bg-[#080B12]/80 px-4 py-3.5 text-sm text-[#F5F7FA] placeholder-[#64748B] outline-none transition-colors focus:border-[#4D8DFF]"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Tell me about the idea, project scope, or collaboration you have in mind..."
+                    className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
                   />
                 </div>
-              </div>
 
-              <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="mb-2 block font-mono text-xs tracking-wider text-[#929BAC] uppercase"
-                >
-                  Subject
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="AI Project Collaboration / Full-Stack Opportunity"
-                  className="w-full rounded-2xl border border-white/10 bg-[#080B12]/80 px-4 py-3.5 text-sm text-[#F5F7FA] placeholder-[#64748B] outline-none transition-colors focus:border-[#4D8DFF]"
-                />
-              </div>
+                {feedback && (
+                  <div
+                    role="status"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text)]"
+                  >
+                    {status === 'error' ? (
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--apricot)]" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--teal)]" />
+                    )}
+                    <span>{feedback}</span>
+                  </div>
+                )}
 
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="mb-2 block font-mono text-xs tracking-wider text-[#929BAC] uppercase"
-                >
-                  Message *
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={5}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tell me about the idea, project scope, or collaboration you have in mind..."
-                  className="w-full resize-none rounded-2xl border border-white/10 bg-[#080B12]/80 px-4 py-3.5 text-sm text-[#F5F7FA] placeholder-[#64748B] outline-none transition-colors focus:border-[#4D8DFF]"
-                />
-              </div>
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="submit"
+                    disabled={status === 'submitting'}
+                    className="btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm disabled:opacity-60"
+                  >
+                    <Send className="h-4 w-4" />
+                    {status === 'submitting'
+                      ? 'Sending...'
+                      : hasEndpoint
+                        ? 'Send message'
+                        : 'Compose email'}
+                  </button>
 
-              {feedback && (
-                <div
-                  role="status"
-                  className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-relaxed ${
-                    status === 'error'
-                      ? 'border-rose-500/35 bg-rose-500/10 text-rose-200'
-                      : 'border-[#4D8DFF]/35 bg-[#4D8DFF]/10 text-[#BFD7FF]'
-                  }`}
-                >
-                  {status === 'error' ? (
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                  ) : (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#4D8DFF]" />
-                  )}
-                  <span>{feedback}</span>
+                  <p className="text-xs text-[var(--muted)]">
+                    {hasEndpoint ? 'Direct message delivery' : 'Opens your default email client'}
+                  </p>
                 </div>
-              )}
+              </form>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <MagneticButton
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#4D8DFF] to-[#6D6BFF] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_-10px_rgba(77,141,255,0.65)] transition-all hover:shadow-[0_16px_42px_-8px_rgba(77,141,255,0.8)] disabled:opacity-60"
+              <div className="mt-6 grid gap-2.5 border-t border-[var(--border)] pt-5 sm:grid-cols-3">
+                <a
+                  href={`mailto:${links.email}`}
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
                 >
-                  <Send className="h-4 w-4" />
-                  {status === 'submitting'
-                    ? 'Sending...'
-                    : hasEndpoint
-                      ? 'Send Message'
-                      : 'Compose Email'}
-                </MagneticButton>
+                  <span className="flex items-center gap-2 truncate">
+                    <Mail className="h-4 w-4 shrink-0 text-[var(--teal)]" />
+                    <span className="truncate">{links.email}</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--muted)]" />
+                </a>
 
-                <p className="font-mono text-[11px] text-[#929BAC]">
-                  {hasEndpoint
-                    ? 'Direct message delivery'
-                    : 'Opens your default email client'}
-                </p>
+                <a
+                  href={links.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Linkedin className="h-4 w-4 text-[var(--teal)]" />
+                    <span>LinkedIn</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                </a>
+
+                <a
+                  href={links.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Github className="h-4 w-4 text-[var(--teal)]" />
+                    <span>GitHub</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                </a>
               </div>
-            </form>
-          </motion.div>
+            </div>
+          </div>
+
+          <div className="hidden lg:col-span-5 lg:flex lg:items-end lg:justify-end lg:pt-28">
+            <div className="alpine-panel inline-flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-[var(--text)]">
+              <Flag className="h-4 w-4 text-[var(--apricot)]" />
+              <span>Summit · Karakoram Range</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

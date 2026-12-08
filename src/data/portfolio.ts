@@ -3,7 +3,6 @@ export interface SocialLinks {
   githubRepos: string;
   linkedin: string;
   email: string;
-  phone?: string;
 }
 
 export interface ProjectItem {
@@ -14,18 +13,15 @@ export interface ProjectItem {
     | 'AI & Computer Vision'
     | 'AI & Sustainability'
     | 'Generative AI & RAG'
+    | 'Deep Learning'
     | 'EdTech Platform'
     | 'E-Commerce'
-    | 'Deep Learning';
+    | 'Web & AI Prototype';
   description: string;
   technologies: string[];
   accentFrom: string;
   accentTo: string;
-  /** Optional screenshot URL or public asset path. Leave empty to render the bespoke interactive blueprint preview. */
-  previewImage?: string;
-  /** Verified live demo URL. Leave empty if not deployed yet. */
   liveUrl?: string;
-  /** Verified repository URL. */
   githubUrl?: string;
   statusLabel: string;
   caseStudy: {
@@ -97,30 +93,17 @@ export const PORTFOLIO_CONFIG = {
     languages: ['Shina (Native)', 'Urdu (Fluent)', 'English (Fluent)'],
     portraits: {
       studio: withBase('images/profile-studio.jpg'),
-      editorial: withBase('images/profile-portrait.jpg'),
     },
   },
 
-  /**
-   * All external links and contact configuration are centralized here.
-   * Override via Vite environment variables (.env) or update directly.
-   */
   links: {
     github: 'https://github.com/khawarmeherban',
     githubRepos: 'https://github.com/khawarmeherban?tab=repositories',
     linkedin: 'https://www.linkedin.com/in/khawar-shah/',
     email: import.meta.env.VITE_CONTACT_EMAIL || 'khawarmeherban@gmail.com',
-    phone: '+92 349 5116616',
-    /** Place your PDF in /public and update the path or VITE_RESUME_URL */
     resumeUrl: import.meta.env.VITE_RESUME_URL || withBase('resume/Khawar_Meherban_Shah_CV.pdf'),
   } as SocialLinks & { resumeUrl: string },
 
-  /**
-   * Contact form delivery configuration:
-   * - Set VITE_CONTACT_ENDPOINT to a Formspree (https://formspree.io/f/xxxx)
-   *   or Web3Forms (https://api.web3forms.com/submit) endpoint for direct API delivery.
-   * - If left blank, the form clearly discloses email-client handoff via mailto:.
-   */
   contact: {
     endpoint: import.meta.env.VITE_CONTACT_ENDPOINT || '',
     web3formsAccessKey: import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '',
@@ -130,12 +113,11 @@ export const PORTFOLIO_CONFIG = {
   },
 
   navigation: [
-    { id: 'home', label: 'Home' },
-    { id: 'about', label: 'About' },
-    { id: 'skills', label: 'Skills' },
+    { id: 'hero', label: 'Home' },
     { id: 'projects', label: 'Projects' },
     { id: 'experience', label: 'Experience' },
-    { id: 'education', label: 'Education' },
+    { id: 'skills', label: 'Skills' },
+    { id: 'about', label: 'About' },
     { id: 'contact', label: 'Contact' },
   ],
 
@@ -187,13 +169,33 @@ export const PORTFOLIO_CONFIG = {
       id: 'frontend',
       label: 'Frontend',
       summary: 'Component-driven interfaces with responsive architecture and crisp interaction.',
-      skills: ['HTML5', 'CSS3', 'React.js', 'Vue.js', 'Next.js', 'Tailwind CSS', 'Streamlit'],
+      skills: [
+        'HTML5',
+        'CSS3',
+        'React.js',
+        'Vue.js',
+        'Next.js',
+        'Tailwind CSS',
+        'Streamlit',
+        'Recharts',
+        'Electron.js',
+      ],
     },
     {
       id: 'backend',
       label: 'Backend',
       summary: 'Structured APIs, relational data modeling, and reliable service integration.',
-      skills: ['FastAPI', 'Flask', 'REST APIs', 'PostgreSQL', 'Firebase'],
+      skills: [
+        'FastAPI',
+        'Flask',
+        'REST APIs',
+        'PostgreSQL',
+        'SQLModel',
+        'Alembic',
+        'Pydantic',
+        'Firebase',
+        'Sanity CMS',
+      ],
     },
     {
       id: 'ai',
@@ -214,19 +216,36 @@ export const PORTFOLIO_CONFIG = {
         'Scikit-learn',
         'Pandas',
         'NumPy',
+        'Matplotlib',
+        'Seaborn',
       ],
     },
     {
       id: 'tools',
       label: 'Tools & Technologies',
       summary: 'Version control, analytics, containerization exposure, and embedded prototyping.',
-      skills: ['Git', 'GitHub', 'Docker', 'Arduino', 'Power BI', 'VS Code', 'Jira', 'APIs'],
+      skills: ['Git', 'GitHub', 'Docker', 'Anaconda', 'Arduino', 'Power BI', 'VS Code', 'Jira', 'APIs'],
     },
     {
       id: 'design',
       label: 'Design',
       summary: 'Human-centered layouts focused on clarity, hierarchy, and accessibility.',
       skills: ['Responsive UI', 'UX Principles', 'Modern Web Design'],
+    },
+    {
+      id: 'content',
+      label: 'Content Creation & Media',
+      summary: 'Educational storytelling, YouTube production, and clear technical communication.',
+      skills: [
+        'YouTube',
+        'Content Creation',
+        'Video Editing',
+        'Scriptwriting',
+        'Technical Storytelling',
+        'Thumbnail Design',
+        'Educational Content',
+        'Public Speaking',
+      ],
     },
   ] as SkillCategory[],
 
@@ -271,7 +290,6 @@ export const PORTFOLIO_CONFIG = {
       ],
       accentFrom: '#4D8DFF',
       accentTo: '#38BDF8',
-      previewImage: '',
       liveUrl: 'https://alphahand.netlify.app/',
       githubUrl: 'https://github.com/khawarmeherban/asl-alphabet-detector',
       statusLabel: 'Live Demo Available',
@@ -302,8 +320,6 @@ export const PORTFOLIO_CONFIG = {
       technologies: ['Python', 'Flask', 'Pandas', 'NumPy', 'Scikit-learn', 'Gemini', 'React', 'Vite'],
       accentFrom: '#10B981',
       accentTo: '#4D8DFF',
-      previewImage: '',
-      liveUrl: '',
       githubUrl: 'https://github.com/khawarmeherban/AI-Sustainability-Tracker-for-Industries',
       statusLabel: 'Applied ML & Analytics',
       caseStudy: {
@@ -333,8 +349,6 @@ export const PORTFOLIO_CONFIG = {
       technologies: ['Python', 'Streamlit', 'Qwen (DashScope)', 'pypdf', 'python-docx', 'RAG'],
       accentFrom: '#8B5CF6',
       accentTo: '#4D8DFF',
-      previewImage: '',
-      liveUrl: '',
       githubUrl: 'https://github.com/khawarmeherban/KMS_CV_Chatbot',
       statusLabel: 'Generative AI & Document Q&A',
       caseStudy: {
@@ -364,8 +378,6 @@ export const PORTFOLIO_CONFIG = {
       technologies: ['Python', 'YOLOv10', 'OpenCV', 'Excel'],
       accentFrom: '#38BDF8',
       accentTo: '#6366F1',
-      previewImage: '',
-      liveUrl: '',
       githubUrl: 'https://github.com/khawarmeherban',
       statusLabel: 'Computer Vision Prototype',
       caseStudy: {
@@ -386,6 +398,122 @@ export const PORTFOLIO_CONFIG = {
       },
     },
     {
+      id: 'handwritten-digit-cnn',
+      title: 'Handwritten Digit Recognition (CNN)',
+      subtitle: 'Interactive MNIST Deep Learning Classifier',
+      category: 'Deep Learning',
+      description:
+        'Trained a Convolutional Neural Network on MNIST using TensorFlow/Keras with two convolution–max-pooling blocks and a 128-unit dense layer, paired with an interactive Tkinter drawing canvas for live digit prediction.',
+      technologies: ['Python', 'TensorFlow / Keras', 'NumPy', 'Matplotlib', 'Tkinter'],
+      accentFrom: '#00707c',
+      accentTo: '#52c7cf',
+      githubUrl: 'https://github.com/khawarmeherban/handwritten-digit-recognition',
+      statusLabel: 'Deep Learning App',
+      caseStudy: {
+        overview:
+          'Provides an interactive desktop drawing canvas that feeds hand-drawn digits directly into a trained CNN for real-time classification.',
+        problem:
+          'Understanding CNN behavior is easier when users can sketch digits directly and observe live predictions rather than evaluating static test batches.',
+        architecture: [
+          'Two convolution–max-pooling blocks followed by a 128-unit dense layer and softmax output trained with Adam on MNIST.',
+          'Pillow and NumPy preprocess canvas strokes into normalized 28×28 grayscale tensors.',
+          'Tkinter GUI renders the interactive drawing pad and predicted digit probabilities.',
+        ],
+        highlights: [
+          'End-to-end training and desktop inference workflow in Python.',
+          'Interactive drawing canvas for immediate visual testing.',
+          'Clean open-source repository on GitHub.',
+        ],
+      },
+    },
+    {
+      id: 'virtual-ai-painter',
+      title: 'Virtual AI Painter',
+      subtitle: 'Gesture-Based Real-Time Drawing Application',
+      category: 'AI & Computer Vision',
+      description:
+        'Modular computer-vision drawing studio powered by OpenCV and MediaPipe Hand Landmarker that maps live hand gestures to hover, draw, and erase modes with line interpolation, alpha-blended NumPy canvas, and FPS monitoring.',
+      technologies: ['Python', 'OpenCV', 'MediaPipe', 'NumPy'],
+      accentFrom: '#00707c',
+      accentTo: '#f2a93b',
+      githubUrl: 'https://github.com/khawarmeherban/Virtual-AI-Painter---Full-Featured-Gesture',
+      statusLabel: 'Computer Vision Studio',
+      caseStudy: {
+        overview:
+          'Turns any standard webcam into a touchless air-drawing canvas controlled entirely through hand gestures.',
+        problem:
+          'Raw finger-tip tracking produces jagged strokes and accidental marks when users move their hand between UI controls.',
+        architecture: [
+          'Modular architecture separating hand tracker, canvas manager, gesture state machine, UI manager, and performance tracker.',
+          'Gesture state machine cleanly switches between hover, draw, and erase modes.',
+          'Line interpolation and persistent NumPy canvas alpha-blended smoothly over the webcam feed.',
+        ],
+        highlights: [
+          'Smooth interpolated strokes with real-time FPS telemetry.',
+          'Touchless mode switching for color selection, drawing, and erasing.',
+          'Full modular Python source available on GitHub.',
+        ],
+      },
+    },
+    {
+      id: 'hand-gesture-control',
+      title: 'Hand Gesture System Control',
+      subtitle: 'Touchless Volume & Brightness Controller',
+      category: 'AI & Computer Vision',
+      description:
+        'Real-time hand-tracking utility that maps finger-distance geometry to Windows system audio volume and screen brightness using OpenCV, MediaPipe, and Pycaw.',
+      technologies: ['Python', 'OpenCV', 'MediaPipe', 'NumPy', 'Pycaw'],
+      accentFrom: '#52c7cf',
+      accentTo: '#00707c',
+      githubUrl: 'https://github.com/khawarmeherban/hand-gesture-control',
+      statusLabel: 'CV Interaction Prototype',
+      caseStudy: {
+        overview:
+          'Prototypes natural human-computer interaction by letting users adjust system volume and screen brightness with simple pinch gestures.',
+        problem:
+          'Bridging webcam landmark detection with OS-level hardware controls requires smooth distance normalization and noise filtering.',
+        architecture: [
+          'MediaPipe extracts real-time hand landmarks from OpenCV video streams.',
+          'Thumb-to-index Euclidean distance maps smoothly onto normalized audio and display brightness ranges.',
+          'Integrates Pycaw, screen-brightness-control, and pyttsx3 for responsive system feedback.',
+        ],
+        highlights: [
+          'Real-time touchless control of both audio volume and screen brightness.',
+          'Lightweight Python prototype runnable on standard laptop webcams.',
+          'Open-source Jupyter/Python implementation on GitHub.',
+        ],
+      },
+    },
+    {
+      id: 'mental-health-support',
+      title: 'AI Mental Health Support Platform',
+      subtitle: 'Supportive Chat, Mood Tracking & Safety Triage Prototype',
+      category: 'Web & AI Prototype',
+      description:
+        'Supportive web-chat prototype built with React and Firebase featuring user authentication, Firestore persistence, mood tracking, rule-based emotion classification (0–100 stress score), and crisis-resource safety referrals.',
+      technologies: ['React.js', 'Vite', 'Tailwind CSS', 'Firebase', 'JavaScript'],
+      accentFrom: '#00707c',
+      accentTo: '#f2a93b',
+      githubUrl: 'https://github.com/khawarmeherban/AI-powered-mental-health-support-web-platform',
+      statusLabel: 'Web Prototype',
+      caseStudy: {
+        overview:
+          'Combines mood journaling, supportive check-in chat, and deterministic safety guardrails in a responsive React + Firebase web application.',
+        problem:
+          'Mental-health web prototypes must prioritize predictable crisis-resource referrals and transparent state handling rather than unguarded generative text.',
+        architecture: [
+          'React 18 + Vite frontend with Firebase Authentication and Firestore persistence.',
+          'Rule-based emotion classifier using keyword lexicons across four emotions with a 0–100 stress indicator.',
+          'Risk-keyword detector surfaces immediate crisis-resource referrals alongside template-based supportive responses.',
+        ],
+        highlights: [
+          'Full user authentication, mood history tracking, and personal dashboard.',
+          'Transparent, deterministic safety-first crisis messaging design.',
+          'Open-source codebase on GitHub.',
+        ],
+      },
+    },
+    {
       id: 'dar-ul-ilm',
       title: 'Dar-ul-Ilm Institute',
       subtitle: 'Modern Educational Web Platform',
@@ -395,7 +523,6 @@ export const PORTFOLIO_CONFIG = {
       technologies: ['Next.js', 'TypeScript', 'React.js', 'Tailwind CSS', 'Responsive UI'],
       accentFrom: '#4D8DFF',
       accentTo: '#8B5CF6',
-      previewImage: '',
       liveUrl: 'https://www.darulilmofficial.com/',
       githubUrl: 'https://github.com/khawarmeherban?tab=repositories',
       statusLabel: 'Live Platform',
@@ -426,8 +553,6 @@ export const PORTFOLIO_CONFIG = {
       technologies: ['React.js', 'REST APIs', 'PostgreSQL', 'Tailwind CSS', 'Full-Stack'],
       accentFrom: '#6366F1',
       accentTo: '#EC4899',
-      previewImage: '',
-      liveUrl: '',
       githubUrl: 'https://github.com/khawarmeherban',
       statusLabel: 'Marketplace Architecture',
       caseStudy: {
@@ -552,7 +677,33 @@ export const PORTFOLIO_CONFIG = {
       'Artificial Intelligence, Big Data Analytics & Fundamentals of Data Mining',
       'Data Structures & Algorithms, Database Systems & Data Warehousing',
       'Cloud Computing, Software Engineering & Human-Computer Interaction',
-      'Linear Algebra, Probability & Statistics, Discrete Structures & Operational Research',
+      'Calculus, Linear Algebra, Probability & Statistics, Discrete Structures & Operational Research',
+    ],
+    priorEducation: [
+      {
+        qualification: 'Higher Secondary Certificate (Pre-Engineering)',
+        institution: "St. Patrick's College, Karachi",
+        period: '2015 – 2017',
+      },
+      {
+        qualification: 'Secondary School Certificate (Science)',
+        institution: 'Genius Academy, Karachi',
+        period: '2015',
+      },
+    ],
+    references: [
+      {
+        name: 'Dr. Aftab Ahmed Khan, PhD (TU Munich)',
+        role: 'Associate Professor, Dept. of Computer Sciences, Karakoram International University',
+        context: 'Course instructor & academic supervisor during BSc Software Engineering',
+        email: 'aftab.ahmed@kiu.edu.pk',
+      },
+      {
+        name: 'Dr. Inam Ullah Khan',
+        role: 'Senior Member, IEEE · Associate Professor, Lincoln University College, Malaysia',
+        context: 'Instructor & mentor on the NAVTTC / Corvit Artificial Intelligence course',
+        email: 'inamullahkhan05@gmail.com',
+      },
     ],
     certifications: [
       {
@@ -627,6 +778,11 @@ export const PORTFOLIO_CONFIG = {
         organization: 'National Participant — Team KIU, Pakistan',
         period: '2020',
         certificateUrl: withBase('certificates/microsoft-imagine-cup-2020.pdf'),
+      },
+      {
+        title: 'Community Scout',
+        organization: 'Ismaili Scouts, Karachi — Youth Leadership & Community Service',
+        period: '2012 – 2018',
       },
     ] as AwardItem[],
   },

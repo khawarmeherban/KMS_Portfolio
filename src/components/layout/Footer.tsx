@@ -6,18 +6,16 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/[0.08] bg-[#06080E] py-12">
-      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-5 sm:px-8 md:flex-row">
+    <footer className="relative z-10 border-t border-[var(--border)] bg-[var(--surface-glass-strong)] py-10 backdrop-blur-md">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 sm:px-8 md:flex-row">
         <div className="text-center md:text-left">
           <div className="flex items-center justify-center gap-2.5 md:justify-start">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#4D8DFF]/35 bg-[#101827] font-display text-xs font-bold tracking-widest text-gradient-brand">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] border-b-2 border-b-[var(--teal)] bg-[var(--surface)] text-xs font-extrabold text-[var(--teal)]">
               {brand.monogram}
             </span>
-            <span className="font-display text-sm font-semibold text-[#F5F7FA]">
-              {brand.fullName}
-            </span>
+            <span className="text-sm font-bold text-[var(--text)]">{brand.fullName}</span>
           </div>
-          <p className="mt-2 text-xs text-[#929BAC]">{brand.primaryTagline}</p>
+          <p className="mt-1.5 text-xs text-[var(--muted)]">{brand.primaryTagline}</p>
         </div>
 
         <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-5">
@@ -25,20 +23,20 @@ export function Footer() {
             <a
               key={item.id}
               href={`#${item.id}`}
-              className="text-xs text-[#929BAC] transition-colors hover:text-[#F5F7FA]"
+              className="text-xs font-semibold text-[var(--muted)] transition-colors hover:text-[var(--teal)]"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <a
             href={links.github}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#101827]/70 text-[#929BAC] transition-colors hover:border-[#4D8DFF]/50 hover:text-[#F5F7FA]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
           >
             <Github className="h-4 w-4" />
           </a>
@@ -47,22 +45,22 @@ export function Footer() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#101827]/70 text-[#929BAC] transition-colors hover:border-[#4D8DFF]/50 hover:text-[#F5F7FA]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
           >
             <Linkedin className="h-4 w-4" />
           </a>
           <a
             href={`mailto:${links.email}`}
             aria-label="Email"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#101827]/70 text-[#929BAC] transition-colors hover:border-[#4D8DFF]/50 hover:text-[#F5F7FA]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
           >
             <Mail className="h-4 w-4" />
           </a>
         </div>
       </div>
 
-      <div className="mx-auto mt-8 max-w-7xl border-t border-white/[0.06] px-5 pt-6 text-center text-xs text-[#64748B] sm:px-8">
-        © {year} {brand.fullName}. Engineered with React, TypeScript, Tailwind CSS & Three.js.
+      <div className="mx-auto mt-6 max-w-7xl border-t border-[var(--border)] px-4 pt-5 text-center text-xs text-[var(--muted)] sm:px-8">
+        © {year} {brand.fullName}. Built with React, TypeScript, Tailwind CSS and Three.js.
       </div>
     </footer>
   );
