@@ -75,6 +75,8 @@ export interface AwardItem {
   certificateUrl?: string;
 }
 
+const withBase = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
+
 export const PORTFOLIO_CONFIG = {
   brand: {
     fullName: 'Khawar Meherban Shah',
@@ -94,8 +96,8 @@ export const PORTFOLIO_CONFIG = {
     location: 'Rawalpindi, Pakistan',
     languages: ['Shina (Native)', 'Urdu (Fluent)', 'English (Fluent)'],
     portraits: {
-      studio: '/images/profile-studio.jpg',
-      editorial: '/images/profile-portrait.jpg',
+      studio: withBase('images/profile-studio.jpg'),
+      editorial: withBase('images/profile-portrait.jpg'),
     },
   },
 
@@ -110,7 +112,7 @@ export const PORTFOLIO_CONFIG = {
     email: import.meta.env.VITE_CONTACT_EMAIL || 'khawarmeherban@gmail.com',
     phone: '+92 349 5116616',
     /** Place your PDF in /public and update the path or VITE_RESUME_URL */
-    resumeUrl: import.meta.env.VITE_RESUME_URL || '/resume/Khawar_Meherban_Shah_CV.pdf',
+    resumeUrl: import.meta.env.VITE_RESUME_URL || withBase('resume/Khawar_Meherban_Shah_CV.pdf'),
   } as SocialLinks & { resumeUrl: string },
 
   /**
@@ -557,43 +559,43 @@ export const PORTFOLIO_CONFIG = {
         title: 'Start Writing Prompts like a Pro',
         issuer: 'Google · Coursera',
         date: 'Nov 2026',
-        certificateUrl: '/certificates/google-start-writing-prompts.pdf',
+        certificateUrl: withBase('certificates/google-start-writing-prompts.pdf'),
       },
       {
         title: 'Crash Course on Python',
         issuer: 'Google · Coursera',
         date: 'Oct 2026',
-        certificateUrl: '/certificates/google-crash-course-python.pdf',
+        certificateUrl: withBase('certificates/google-crash-course-python.pdf'),
       },
       {
         title: 'Artificial Intelligence (ML, Deep Learning & Communication) — Grade A+',
         issuer: 'NAVTTC · Corvit Networks',
         date: 'Mar 2025',
-        certificateUrl: '/certificates/navttc-ai-grade-a-plus.pdf',
+        certificateUrl: withBase('certificates/navttc-ai-grade-a-plus.pdf'),
       },
       {
         title: 'STEAM, Computer Science & Entrepreneurship Training',
         issuer: 'LearnOBots × IST',
         date: '2025',
-        certificateUrl: '/certificates/learnobots-steam-cs-training.pdf',
+        certificateUrl: withBase('certificates/learnobots-steam-cs-training.pdf'),
       },
       {
         title: 'Python Essentials 2',
         issuer: 'Cisco Networking Academy & OpenEDG',
         date: 'Feb 2025',
-        certificateUrl: '/certificates/cisco-python-essentials-2.pdf',
+        certificateUrl: withBase('certificates/cisco-python-essentials-2.pdf'),
       },
       {
         title: 'Introduction to Data Science',
         issuer: 'Cisco Networking Academy',
         date: 'Feb 2025',
-        certificateUrl: '/certificates/cisco-intro-data-science.pdf',
+        certificateUrl: withBase('certificates/cisco-intro-data-science.pdf'),
       },
       {
         title: 'English for IT 1',
         issuer: 'Cisco Networking Academy & OpenEDG',
         date: 'Feb 2025',
-        certificateUrl: '/certificates/cisco-english-for-it-1.pdf',
+        certificateUrl: withBase('certificates/cisco-english-for-it-1.pdf'),
       },
       {
         title: 'Programming for Everybody (Python)',
@@ -604,7 +606,7 @@ export const PORTFOLIO_CONFIG = {
         title: 'Freelancers Skills Workshop',
         issuer: 'PSEB · Tech Destination Pakistan',
         date: '2022',
-        certificateUrl: '/certificates/pseb-freelancers-workshop-2022.pdf',
+        certificateUrl: withBase('certificates/pseb-freelancers-workshop-2022.pdf'),
       },
     ] as CertificationItem[],
     awards: [
@@ -612,19 +614,19 @@ export const PORTFOLIO_CONFIG = {
         title: 'OMLAS Champion',
         organization: 'One Million Leaders Asia Fellowship Programme',
         period: 'Nov – Dec 2025',
-        certificateUrl: '/certificates/omlas-champion-2025.jpg',
+        certificateUrl: withBase('certificates/omlas-champion-2025.jpg'),
       },
       {
         title: 'Member (No. 504337)',
         organization: 'International Association of Engineers (IAENG) — AI & CS Societies',
         period: 'Since Jan 2025',
-        certificateUrl: '/certificates/iaeng-membership-504337.pdf',
+        certificateUrl: withBase('certificates/iaeng-membership-504337.pdf'),
       },
       {
         title: 'Microsoft Imagine Cup 2020',
         organization: 'National Participant — Team KIU, Pakistan',
         period: '2020',
-        certificateUrl: '/certificates/microsoft-imagine-cup-2020.pdf',
+        certificateUrl: withBase('certificates/microsoft-imagine-cup-2020.pdf'),
       },
     ] as AwardItem[],
   },
