@@ -1,18 +1,35 @@
-import { useState, type FormEvent } from 'react';
+/**
+ * Section 6 (Contact): Hardened contact form supporting Formspree/Web3Forms API endpoints
+ * with CRLF sanitization, email validation, length limits, honeypot, submit cooldown,
+ * 10s AbortController timeout, and a safe length-bounded mailto: fallback.
+ */
+import { useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
   CheckCircle2,
+  Clock,
   Flag,
   Github,
   Linkedin,
   Mail,
+  MapPin,
   Send,
 } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../../data/portfolio';
+import { useReveal } from '../../hooks/useReveal';
+import { useTilt3D } from '../../hooks/useTilt3D';
 import { SectionHeading } from '../ui/SectionHeading';
 
 type FormStatus = 'idle' | 'submitting' | 'success' | 'mailto_opened' | 'error';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const COOLDOWN_MS = 5000;
+const FETCH_TIMEOUT_MS = 10000;
+
+function stripHeaderChars(value: string): string {
+  return value.replace(/[\r\n\0]+/g, ' ').trim();
+}
 
 export function ContactSection() {
   const { contact, links } = PORTFOLIO_CONFIG;
@@ -20,29 +37,64 @@ export function ContactSection() {
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
+  const [botcheck, setBotcheck] = useState('');
   const [status, setStatus] = useState<FormStatus>('idle');
   const [feedback, setFeedback] = useState('');
+  const lastSubmitRef = useRef<number>(0);
+
+  const reveal = useReveal<HTMLElement>();
+  const summitCardTilt = useTilt3D<HTMLDivElement>({ maxTilt: 5, scale: 1.015 });
 
   const hasEndpoint = Boolean(contact.endpoint);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    // Silent abort if honeypot field is filled by automated bots
+    if (botcheck.trim()) {
+      setStatus('success');
+      setFeedback('Your message has been delivered. Thank you for reaching out!');
+      return;
+    }
+
+    const now = Date.now();
+    if (now - lastSubmitRef.current < COOLDOWN_MS) {
+      setStatus('error');
+      setFeedback('Please wait a few seconds before sending another message.');
+      return;
+    }
+
+    const cleanName = stripHeaderChars(name).slice(0, 100);
+    const cleanEmail = stripHeaderChars(email).slice(0, 254);
+    const cleanSubject = stripHeaderChars(subject).slice(0, 150);
+    const cleanMessage = message.replace(/\0/g, '').trim().slice(0, 2000);
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
       setStatus('error');
       setFeedback('Please complete your name, email address, and message.');
       return;
     }
 
+    if (!EMAIL_REGEX.test(cleanEmail)) {
+      setStatus('error');
+      setFeedback('Please enter a valid email address.');
+      return;
+    }
+
+    lastSubmitRef.current = now;
+
     if (hasEndpoint) {
       setStatus('submitting');
       setFeedback('');
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
       try {
         const payload: Record<string, string> = {
-          name: name.trim(),
-          email: email.trim(),
-          subject: subject.trim() || `Portfolio Inquiry from ${name.trim()}`,
-          message: message.trim(),
+          name: cleanName,
+          email: cleanEmail,
+          subject: cleanSubject || `Portfolio Inquiry from ${cleanName}`,
+          message: cleanMessage,
         };
 
         if (contact.web3formsAccessKey) {
@@ -56,6 +108,7 @@ export function ContactSection() {
             Accept: 'application/json',
           },
           body: JSON.stringify(payload),
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -73,17 +126,21 @@ export function ContactSection() {
         setFeedback(
           `Unable to reach the configured form endpoint right now. Please email directly at ${links.email}.`
         );
+      } finally {
+        window.clearTimeout(timeoutId);
       }
       return;
     }
 
     const mailSubject = encodeURIComponent(
-      subject.trim() || `Portfolio Collaboration Inquiry — ${name.trim()}`
+      cleanSubject || `Portfolio Collaboration Inquiry — ${cleanName}`
     );
-    const mailBody = encodeURIComponent(
-      `Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`
-    );
-    window.location.href = `mailto:${links.email}?subject=${mailSubject}&body=${mailBody}`;
+    const bodyPrefix = `Name: ${cleanName}\nEmail: ${cleanEmail}\n\n`;
+    const safeMailMessage = cleanMessage.slice(0, 1200);
+    const mailBody = encodeURIComponent(`${bodyPrefix}${safeMailMessage}`);
+    const mailtoUrl = `mailto:${links.email}?subject=${mailSubject}&body=${mailBody}`;
+
+    window.location.href = mailtoUrl.slice(0, 1850);
     setStatus('mailto_opened');
     setFeedback(
       `Your default email client has been opened with a pre-filled draft to ${links.email}.`
@@ -91,7 +148,11 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative z-10 py-20 pb-28 sm:py-28 sm:pb-36">
+    <section
+      id="contact"
+      ref={reveal.ref}
+      className={`reveal relative z-10 py-20 pb-28 sm:py-28 sm:pb-36 ${reveal.visible ? 'is-visible' : ''}`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <div className="grid items-start gap-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -103,6 +164,20 @@ export function ContactSection() {
 
             <div data-no-canvas-drag="true" className="alpine-panel rounded-2xl p-6 sm:p-8">
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                {/* Hidden honeypot against automated spam */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="contact-botcheck">Leave this field blank</label>
+                  <input
+                    id="contact-botcheck"
+                    name="botcheck"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={botcheck}
+                    onChange={(e) => setBotcheck(e.target.value)}
+                  />
+                </div>
+
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
                     <label
@@ -115,10 +190,12 @@ export function ContactSection() {
                       id="contact-name"
                       type="text"
                       required
+                      maxLength={100}
+                      autoComplete="name"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Rivera"
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/25 focus:outline-none"
                     />
                   </div>
 
@@ -133,10 +210,12 @@ export function ContactSection() {
                       id="contact-email"
                       type="email"
                       required
+                      maxLength={254}
+                      autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="alex@company.com"
-                      className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/25 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -151,35 +230,43 @@ export function ContactSection() {
                   <input
                     id="contact-subject"
                     type="text"
+                    maxLength={150}
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="AI project collaboration or full-stack opportunity"
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/25 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="mb-1.5 block text-xs font-bold text-[var(--text)]"
-                  >
-                    Message *
-                  </label>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label
+                      htmlFor="contact-message"
+                      className="block text-xs font-bold text-[var(--text)]"
+                    >
+                      Message *
+                    </label>
+                    <span className="font-mono text-[11px] text-[var(--muted)]">
+                      {message.length}/2000
+                    </span>
+                  </div>
                   <textarea
                     id="contact-message"
                     rows={4}
                     required
+                    maxLength={2000}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell me about the idea, project scope, or collaboration you have in mind..."
-                    className="w-full resize-none rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:outline-none"
+                    className="w-full resize-none rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-3 text-sm text-[var(--text)] placeholder-[var(--muted)] transition-colors focus:border-[var(--teal)] focus:ring-2 focus:ring-[var(--teal)]/25 focus:outline-none"
                   />
                 </div>
 
                 {feedback && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text)]"
+                    aria-live="polite"
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text)]"
                   >
                     {status === 'error' ? (
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--apricot)]" />
@@ -251,10 +338,42 @@ export function ContactSection() {
             </div>
           </div>
 
-          <div className="hidden lg:col-span-5 lg:flex lg:items-end lg:justify-end lg:pt-28">
-            <div className="alpine-panel inline-flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-[var(--text)]">
-              <Flag className="h-4 w-4 text-[var(--apricot)]" />
-              <span>Summit · Karakoram Range</span>
+          <div className="hidden lg:col-span-5 lg:flex lg:flex-col lg:items-end lg:justify-end lg:pt-24">
+            <div
+              ref={summitCardTilt.ref}
+              data-no-canvas-drag="true"
+              onMouseMove={summitCardTilt.onMouseMove}
+              onMouseLeave={summitCardTilt.onMouseLeave}
+              className="alpine-panel tilt-card max-w-xs overflow-hidden rounded-2xl p-5 text-xs"
+            >
+              <div className="relative z-[3]">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider text-[var(--teal)] uppercase">
+                    <Flag className="h-3.5 w-3.5 text-[var(--apricot)]" />
+                    <span>Summit · Karakoram</span>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--teal)]/35 bg-[var(--teal)]/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--teal)]">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--teal)]" />
+                    Available
+                  </span>
+                </div>
+
+                <p className="mt-3 leading-relaxed text-[var(--muted)]">
+                  Open for AI Engineering, Full-Stack roles, STEM/Robotics consulting, and MS
+                  Computer Science research collaborations.
+                </p>
+
+                <div className="mt-4 space-y-1.5 border-t border-[var(--border)] pt-3 font-mono text-[11px] text-[var(--muted)]">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="h-3.5 w-3.5 text-[var(--apricot)]" />
+                    <span>Rawalpindi, Pakistan</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-3.5 w-3.5 text-[var(--teal)]" />
+                    <span>PKT · UTC+5 (Remote Friendly)</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>

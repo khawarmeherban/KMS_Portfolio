@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'self'; connect-src 'self' https://formspree.io https://api.web3forms.com; base-uri 'self'; form-action 'self' https://formspree.io https://api.web3forms.com;"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Khawar Meherban Shah — AI Engineer & Full-Stack Developer</title>
     <meta
       name="description"
@@ -75,21 +80,7 @@
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('kms-theme');
-          var theme = saved === 'night' || saved === 'day'
-            ? saved
-            : window.matchMedia('(prefers-color-scheme: dark)').matches
-              ? 'night'
-              : 'day';
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'day');
-        }
-      })();
-    </script>
+    <script src="%BASE_URL%theme-init.js"></script>
   </head>
   <body class="antialiased">
     <div id="root"></div>

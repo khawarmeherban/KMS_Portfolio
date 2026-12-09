@@ -1,3 +1,11 @@
+/**
+ * Interactive 3D Perspective Certificate Deck with 3D Deck / Grid toggle.
+ * Libraries:
+ * - react: Active card index, drag/keyboard navigation, 3D mouse-tilt, and ResizeObserver sizing.
+ * - lucide-react: Verified badge, calendar, deck/grid toggle, and preview icons.
+ * Uses pure CSS 3D transforms (perspective + preserve-3d + rotateY/translateZ) so no extra
+ * animation library is needed.
+ */
 import { useEffect, useRef, useState } from 'react';
 import {
   BadgeCheck,
@@ -34,8 +42,20 @@ export function CertificateCarousel3D({
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'3d' | 'grid'>('3d');
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [stageWidth, setStageWidth] = useState(720);
+  const stageRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef<number | null>(null);
   const reducedMotionRef = useRef<boolean | null>(null);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const update = () => setStageWidth(el.getBoundingClientRect().width || 720);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [viewMode]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -108,14 +128,14 @@ export function CertificateCarousel3D({
             : 'Showing all certificates in grid view'}
         </p>
 
-        <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5">
+        <div className="segmented-rail">
           <button
             type="button"
             onClick={() => setViewMode('3d')}
             aria-pressed={viewMode === '3d'}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
               viewMode === '3d'
-                ? 'bg-[var(--teal)] text-[var(--teal-contrast)]'
+                ? 'bg-[var(--teal)] text-[var(--teal-contrast)] shadow-sm'
                 : 'text-[var(--muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -128,7 +148,7 @@ export function CertificateCarousel3D({
             aria-pressed={viewMode === 'grid'}
             className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-colors ${
               viewMode === 'grid'
-                ? 'bg-[var(--teal)] text-[var(--teal-contrast)]'
+                ? 'bg-[var(--teal)] text-[var(--teal-contrast)] shadow-sm'
                 : 'text-[var(--muted)] hover:text-[var(--text)]'
             }`}
           >
@@ -149,24 +169,29 @@ export function CertificateCarousel3D({
           className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 pt-6 pb-5 select-none focus:outline-none sm:px-6"
         >
           <div
-            className="relative mx-auto flex h-[310px] w-full max-w-4xl items-center justify-center sm:h-[330px]"
+            ref={stageRef}
+            className="relative mx-auto flex min-h-[330px] w-full max-w-4xl items-center justify-center sm:min-h-[350px]"
             style={{ perspective: '1200px', transformStyle: 'preserve-3d' }}
           >
             {certifications.map((cert, idx) => {
               const offset = getOffset(idx);
               const abs = Math.abs(offset);
-              if (abs > 2) return null;
+              const isPhone = stageWidth < 520;
+              const maxVisibleOffset = isPhone ? 1 : 2;
+              if (abs > maxVisibleOffset) return null;
 
               const isCenter = offset === 0;
               const meta = getIssuerMeta(cert.issuer);
               const hasDoc = Boolean(cert.certificateUrl);
 
-              const translateX = offset * (abs === 1 ? 235 : 370);
-              const translateZ = isCenter ? 70 : abs === 1 ? -90 : -210;
-              const rotateY = isCenter ? tilt.ry : offset * -30;
+              const step1 = isPhone ? Math.min(110, stageWidth * 0.28) : Math.min(235, stageWidth * 0.29);
+              const step2 = Math.min(370, stageWidth * 0.44);
+              const translateX = offset * (abs === 1 ? step1 : step2);
+              const translateZ = isCenter ? 60 : abs === 1 ? -95 : -210;
+              const rotateY = isCenter ? tilt.ry : offset * (isPhone ? -24 : -30);
               const rotateX = isCenter ? tilt.rx : 0;
-              const scale = isCenter ? 1 : abs === 1 ? 0.86 : 0.72;
-              const opacity = isCenter ? 1 : abs === 1 ? 0.78 : 0.42;
+              const scale = isCenter ? 1 : abs === 1 ? (isPhone ? 0.84 : 0.86) : 0.72;
+              const opacity = isCenter ? 1 : abs === 1 ? (isPhone ? 0.55 : 0.78) : 0.42;
 
               return (
                 <article
@@ -180,19 +205,19 @@ export function CertificateCarousel3D({
                   onMouseMove={isCenter ? handleActiveCardMove : undefined}
                   onMouseLeave={isCenter ? () => setTilt({ rx: 0, ry: 0 }) : undefined}
                   style={{
-                    transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY.toFixed(1)}deg) rotateX(${rotateX.toFixed(1)}deg) scale(${scale})`,
+                    transform: `translate3d(${translateX.toFixed(1)}px, 0, ${translateZ}px) rotateY(${rotateY.toFixed(1)}deg) rotateX(${rotateX.toFixed(1)}deg) scale(${scale})`,
                     opacity,
                     zIndex: 30 - abs * 10,
                   }}
-                  className={`absolute w-[285px] rounded-2xl border border-[var(--border)] border-b-[4px] bg-[var(--surface-glass-strong)] p-5 shadow-xl transition-all duration-300 ease-out sm:w-[370px] sm:p-6 ${
+                  className={`absolute w-[min(86%,350px)] rounded-2xl border bg-[var(--surface-glass-strong)] p-4 shadow-xl transition-[transform,opacity,border-color] duration-300 ease-out sm:w-[370px] sm:p-6 ${
                     isCenter
-                      ? 'cursor-default border-b-[var(--teal)] ring-1 ring-[var(--teal)]/35'
-                      : 'cursor-pointer border-b-[var(--border)] hover:opacity-95'
+                      ? 'cursor-default border-[var(--teal)]/60 ring-1 ring-[var(--teal)]/35'
+                      : 'cursor-pointer border-[var(--border)] hover:opacity-95'
                   }`}
                 >
-                  <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-dashed border-[var(--border)] opacity-60" />
+                  <div className="pointer-events-none absolute inset-2.5 rounded-xl border border-[var(--border)]/70" />
 
-                  <div className="relative flex h-[230px] flex-col justify-between sm:h-[245px]">
+                  <div className="relative flex min-h-[240px] flex-col justify-between gap-4 sm:min-h-[255px]">
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2.5">
@@ -279,26 +304,31 @@ export function CertificateCarousel3D({
               <span className="hidden sm:inline">Previous</span>
             </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {certifications.map((cert, idx) => {
-                const isActive = idx === safeIndex;
-                return (
-                  <button
-                    key={`${cert.title}-${idx}`}
-                    type="button"
-                    onClick={() => {
-                      setActiveIndex(idx);
-                      setTilt({ rx: 0, ry: 0 });
-                    }}
-                    aria-label={`View certificate ${idx + 1}: ${cert.title}`}
-                    className={`h-2.5 rounded-full transition-all ${
-                      isActive
-                        ? 'w-7 bg-[var(--teal)]'
-                        : 'w-2.5 bg-[var(--border)] hover:bg-[var(--muted)]'
-                    }`}
-                  />
-                );
-              })}
+            <div className="flex items-center justify-center gap-1.5">
+              <span className="alpine-chip rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-[var(--teal)] sm:hidden">
+                {String(safeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
+              </span>
+              <div className="hidden flex-wrap items-center justify-center gap-1.5 sm:flex">
+                {certifications.map((cert, idx) => {
+                  const isActive = idx === safeIndex;
+                  return (
+                    <button
+                      key={`${cert.title}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveIndex(idx);
+                        setTilt({ rx: 0, ry: 0 });
+                      }}
+                      aria-label={`View certificate ${idx + 1}: ${cert.title}`}
+                      className={`h-2.5 rounded-full transition-[width,background-color] duration-200 ${
+                        isActive
+                          ? 'w-7 bg-[var(--teal)]'
+                          : 'w-2.5 bg-[var(--border-strong)] hover:bg-[var(--muted)]'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
 
             <button
@@ -320,7 +350,7 @@ export function CertificateCarousel3D({
             return (
               <article
                 key={`${cert.title}-${cert.date}`}
-                className="flex flex-col justify-between rounded-xl border border-[var(--border)] border-b-2 border-b-[var(--teal)] bg-[var(--surface-subtle)] p-4 transition-transform duration-200 hover:-translate-y-1 hover:border-[var(--teal)]"
+                className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-4 transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-[var(--teal)] hover:shadow-md"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">

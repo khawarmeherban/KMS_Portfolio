@@ -1,3 +1,14 @@
+/**
+ * Continuous full-screen 3D Karakoram mountain engine.
+ * Library: three (plain Three.js, lazy-loaded via dynamic import) — chosen over
+ * heavier React 3D wrappers for minimal bundle size and full control over:
+ * - Custom GLSL topographic contour shader with smooth radial edge fade
+ * - Real-time gradient descent apricot particle + trail (click mountain to restart)
+ * - Summit climbing route with 1 stylized 3D tent per experience entry
+ * - Floating 3D octahedron diamonds (1 per project, highlighted on card hover)
+ * - Vertex-animated waving flag on the summit, falling snow (day), and stars (night)
+ * - Smooth scroll-choreographed camera keyframes + drag-to-rotate controls
+ */
 import * as THREE from 'three';
 import {
   TERRAIN_SIZE,
@@ -150,38 +161,30 @@ function createCircularParticleTexture(): THREE.CanvasTexture {
   return new THREE.CanvasTexture(c);
 }
 
-function createTentMesh(tealColor: THREE.Color): THREE.Group {
+function createTentMesh(
+  tealColor: THREE.Color,
+  sharedBodyGeom: THREE.ExtrudeGeometry,
+  sharedRidgeGeom: THREE.BoxGeometry,
+  sharedRidgeMat: THREE.MeshBasicMaterial
+): { group: THREE.Group; bodyMat: THREE.MeshStandardMaterial } {
   const group = new THREE.Group();
 
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.22, 0);
-  shape.lineTo(0, 0.32);
-  shape.lineTo(0.22, 0);
-  shape.closePath();
-
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.42,
-    bevelEnabled: false,
-  });
-  geom.translate(0, 0, -0.21);
-
-  const mat = new THREE.MeshStandardMaterial({
+  const bodyMat = new THREE.MeshStandardMaterial({
     color: tealColor.clone(),
     roughness: 0.55,
     metalness: 0.1,
     flatShading: true,
   });
 
-  const body = new THREE.Mesh(geom, mat);
+  const body = new THREE.Mesh(sharedBodyGeom, bodyMat);
   body.name = 'tentBody';
   group.add(body);
 
-  const ridgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.44), ridgeMat);
+  const ridge = new THREE.Mesh(sharedRidgeGeom, sharedRidgeMat);
   ridge.position.set(0, 0.32, 0);
   group.add(ridge);
 
-  return group;
+  return { group, bodyMat };
 }
 
 export interface KarakoramWorldOptions {
@@ -213,7 +216,7 @@ export class KarakoramWorld {
   private readonly gdMaxPoints = 220;
 
   private routeLineMat!: THREE.LineBasicMaterial;
-  private tents: THREE.Group[] = [];
+  private tents: Array<{ group: THREE.Group; bodyMat: THREE.MeshStandardMaterial }> = [];
   private activeExperience = -1;
 
   private diamonds: Array<{ mesh: THREE.Mesh; baseY: number; phase: number }> = [];
@@ -234,11 +237,22 @@ export class KarakoramWorld {
   private dirLight: THREE.DirectionalLight;
   private ambLight: THREE.AmbientLight;
 
+  private canvas: HTMLCanvasElement;
   private theme: ThemeMode;
   private themeMix = 0;
   private targetThemeMix = 0;
+  private themeDirty = true;
   private reducedMotion: boolean;
   private isMobile: boolean;
+  private contextLost = false;
+  private resizeTimer = 0;
+
+  // Scratch math objects to prevent per-frame GC allocations
+  private readonly tmpBg = new THREE.Color();
+  private readonly tmpTeal = new THREE.Color();
+  private readonly tmpApricot = new THREE.Color();
+  private readonly tmpCamTarget = new THREE.Vector3();
+  private readonly tmpLookTarget = new THREE.Vector3();
 
   private scrollProgress = 0;
   private smoothScroll = 0;
@@ -264,6 +278,7 @@ export class KarakoramWorld {
   private currentCamPos = new THREE.Vector3(0, 9, 18);
 
   constructor(options: KarakoramWorldOptions) {
+    this.canvas = options.canvas;
     this.theme = options.theme;
     this.themeMix = options.theme === 'night' ? 1 : 0;
     this.targetThemeMix = this.themeMix;
@@ -317,7 +332,7 @@ export class KarakoramWorld {
   }
 
   private buildTerrain() {
-    const segments = this.isMobile ? 76 : 136;
+    const segments = this.isMobile ? 76 : 104;
     const geom = new THREE.PlaneGeometry(TERRAIN_SIZE, TERRAIN_SIZE, segments, segments);
     geom.rotateX(-Math.PI / 2);
 
@@ -398,7 +413,7 @@ export class KarakoramWorld {
   }
 
   private buildClimbingRouteAndTents(experienceCount: number) {
-    const { routePoints, tentPositions } = buildClimbingRoute(experienceCount);
+    const { routePoints, tentPositions } = buildClimbingRoute(experienceCount, this.summit);
     const palette = THEME_PALETTES[this.theme];
 
     const routeVectors = routePoints.map((p) => new THREE.Vector3(p.x, p.y, p.z));
@@ -411,11 +426,25 @@ export class KarakoramWorld {
     const routeLine = new THREE.Line(routeGeom, this.routeLineMat);
     this.worldGroup.add(routeLine);
 
+    // Share identical tent geometries & ridge material across all camps
+    const tentShape = new THREE.Shape();
+    tentShape.moveTo(-0.22, 0);
+    tentShape.lineTo(0, 0.32);
+    tentShape.lineTo(0.22, 0);
+    tentShape.closePath();
+    const sharedBodyGeom = new THREE.ExtrudeGeometry(tentShape, {
+      depth: 0.42,
+      bevelEnabled: false,
+    });
+    sharedBodyGeom.translate(0, 0, -0.21);
+    const sharedRidgeGeom = new THREE.BoxGeometry(0.03, 0.03, 0.44);
+    const sharedRidgeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
     tentPositions.forEach((pt, idx) => {
-      const tent = createTentMesh(palette.teal);
-      tent.position.set(pt.x, pt.y, pt.z);
-      tent.rotation.y = Math.atan2(pt.x, pt.z) + idx * 0.4;
-      this.worldGroup.add(tent);
+      const tent = createTentMesh(palette.teal, sharedBodyGeom, sharedRidgeGeom, sharedRidgeMat);
+      tent.group.position.set(pt.x, pt.y, pt.z);
+      tent.group.rotation.y = Math.atan2(pt.x, pt.z) + idx * 0.4;
+      this.worldGroup.add(tent.group);
       this.tents.push(tent);
     });
   }
@@ -423,9 +452,9 @@ export class KarakoramWorld {
   private buildProjectDiamonds(projectCount: number) {
     const anchors = getProjectDiamondAnchors(projectCount);
     const palette = THEME_PALETTES[this.theme];
+    const sharedDiamondGeom = new THREE.OctahedronGeometry(0.4, 0);
 
     anchors.forEach((pt, idx) => {
-      const geom = new THREE.OctahedronGeometry(0.4, 0);
       const mat = new THREE.MeshStandardMaterial({
         color: palette.teal.clone(),
         emissive: palette.teal.clone(),
@@ -435,7 +464,7 @@ export class KarakoramWorld {
         flatShading: true,
       });
 
-      const mesh = new THREE.Mesh(geom, mat);
+      const mesh = new THREE.Mesh(sharedDiamondGeom, mat);
       mesh.position.set(pt.x, pt.y, pt.z);
       this.worldGroup.add(mesh);
       this.diamonds.push({ mesh, baseY: pt.y, phase: idx * 1.15 });
@@ -570,18 +599,23 @@ export class KarakoramWorld {
   public setTheme(theme: ThemeMode) {
     this.theme = theme;
     this.targetThemeMix = theme === 'night' ? 1 : 0;
+    this.themeDirty = true;
+    if (this.reducedMotion) this.renderOnce();
   }
 
   public setScrollProgress(progress: number) {
     this.scrollProgress = progress;
+    if (this.reducedMotion) this.renderOnce();
   }
 
   public setHighlightedProject(index: number) {
     this.highlightedProject = index;
+    if (this.reducedMotion) this.renderOnce();
   }
 
   public setActiveExperience(index: number) {
     this.activeExperience = index;
+    if (this.reducedMotion) this.renderOnce();
   }
 
   private isInteractiveTarget(target: EventTarget | null): boolean {
@@ -650,12 +684,52 @@ export class KarakoramWorld {
     }
   }
 
-  private onResize = () => {
+  private applyResize = () => {
+    if (this.disposed) return;
     this.isMobile = window.innerWidth < 768;
     this.camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
     this.camera.updateProjectionMatrix();
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.5 : 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
+    if (this.reducedMotion) this.renderOnce();
+  };
+
+  private onResize = () => {
+    if (this.resizeTimer) window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(this.applyResize, 100);
+  };
+
+  private onVisibilityChange = () => {
+    if (this.disposed || this.reducedMotion) return;
+    if (document.hidden) {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = 0;
+      }
+    } else if (!this.contextLost && !this.rafId) {
+      this.clock.getDelta();
+      this.startLoop();
+    }
+  };
+
+  private onContextLost = (e: Event) => {
+    e.preventDefault();
+    this.contextLost = true;
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+  };
+
+  private onContextRestored = () => {
+    this.contextLost = false;
+    this.themeDirty = true;
+    if (this.reducedMotion) {
+      this.renderOnce();
+    } else if (!document.hidden && !this.rafId) {
+      this.clock.getDelta();
+      this.startLoop();
+    }
   };
 
   private bindEvents() {
@@ -663,39 +737,51 @@ export class KarakoramWorld {
     window.addEventListener('pointermove', this.onPointerMove, { passive: true });
     window.addEventListener('pointerup', this.onPointerUp, { passive: true });
     window.addEventListener('resize', this.onResize, { passive: true });
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    this.canvas.addEventListener('webglcontextlost', this.onContextLost, false);
+    this.canvas.addEventListener('webglcontextrestored', this.onContextRestored, false);
   }
 
   private updateThemeInterpolation(dt: number) {
     const diff = this.targetThemeMix - this.themeMix;
-    if (Math.abs(diff) > 0.001) {
-      this.themeMix += diff * Math.min(1, dt * 5.5);
-    } else {
+    if (!this.themeDirty && Math.abs(diff) <= 0.001) {
+      return;
+    }
+
+    if (this.reducedMotion || Math.abs(diff) <= 0.001) {
       this.themeMix = this.targetThemeMix;
+      this.themeDirty = false;
+    } else {
+      this.themeMix += diff * Math.min(1, dt * 5.5);
     }
 
     const day = THEME_PALETTES.day;
     const night = THEME_PALETTES.night;
     const m = this.themeMix;
 
-    const bg = day.bg.clone().lerp(night.bg, m);
-    this.scene.background = bg;
-    this.terrainMat.uniforms.uBgColor.value.copy(bg);
+    this.tmpBg.copy(day.bg).lerp(night.bg, m);
+    if (this.scene.background instanceof THREE.Color) {
+      this.scene.background.copy(this.tmpBg);
+    } else {
+      this.scene.background = this.tmpBg.clone();
+    }
+    this.terrainMat.uniforms.uBgColor.value.copy(this.tmpBg);
     this.terrainMat.uniforms.uRockLow.value.copy(day.rockLow).lerp(night.rockLow, m);
     this.terrainMat.uniforms.uRockMid.value.copy(day.rockMid).lerp(night.rockMid, m);
     this.terrainMat.uniforms.uSnow.value.copy(day.snow).lerp(night.snow, m);
     this.terrainMat.uniforms.uContourColor.value.copy(day.contour).lerp(night.contour, m);
     this.terrainMat.uniforms.uContourOpacity.value = THREE.MathUtils.lerp(0.48, 0.64, m);
 
-    const teal = day.teal.clone().lerp(night.teal, m);
-    const apricot = day.apricot.clone().lerp(night.apricot, m);
+    this.tmpTeal.copy(day.teal).lerp(night.teal, m);
+    this.tmpApricot.copy(day.apricot).lerp(night.apricot, m);
 
-    this.gdMarkerMat.color.copy(apricot);
-    this.gdMarkerMat.emissive.copy(apricot);
-    this.gdTrailMat.color.copy(apricot);
-    this.routeLineMat.color.copy(teal);
-    this.flagMat.color.copy(apricot);
-    this.flagMat.emissive.copy(apricot);
-    this.flagPoleMat.color.copy(teal);
+    this.gdMarkerMat.color.copy(this.tmpApricot);
+    this.gdMarkerMat.emissive.copy(this.tmpApricot);
+    this.gdTrailMat.color.copy(this.tmpApricot);
+    this.routeLineMat.color.copy(this.tmpTeal);
+    this.flagMat.color.copy(this.tmpApricot);
+    this.flagMat.emissive.copy(this.tmpApricot);
+    this.flagPoleMat.color.copy(this.tmpTeal);
 
     this.dirLight.color.copy(day.sunColor).lerp(night.sunColor, m);
     this.ambLight.color.copy(day.ambientColor).lerp(night.ambientColor, m);
@@ -747,13 +833,14 @@ export class KarakoramWorld {
   private updateAnimatedProps(elapsed: number, dt: number) {
     const day = THEME_PALETTES.day;
     const night = THEME_PALETTES.night;
-    const teal = day.teal.clone().lerp(night.teal, this.themeMix);
-    const apricot = day.apricot.clone().lerp(night.apricot, this.themeMix);
+    this.tmpTeal.copy(day.teal).lerp(night.teal, this.themeMix);
+    this.tmpApricot.copy(day.apricot).lerp(night.apricot, this.themeMix);
+    const damp = this.reducedMotion ? 1 : Math.min(1, dt * 8);
 
     this.diamonds.forEach((d, idx) => {
       const isHighlighted = idx === this.highlightedProject;
       const targetScale = isHighlighted ? 1.55 : 1.0;
-      d.mesh.scale.setScalar(THREE.MathUtils.lerp(d.mesh.scale.x, targetScale, dt * 8));
+      d.mesh.scale.setScalar(THREE.MathUtils.lerp(d.mesh.scale.x, targetScale, damp));
 
       if (!this.reducedMotion) {
         d.mesh.position.y = d.baseY + Math.sin(elapsed * 2.1 + d.phase) * 0.18;
@@ -761,25 +848,21 @@ export class KarakoramWorld {
       }
 
       const mat = d.mesh.material as THREE.MeshStandardMaterial;
-      const targetColor = isHighlighted ? apricot : teal;
-      mat.color.lerp(targetColor, dt * 8);
-      mat.emissive.lerp(targetColor, dt * 8);
+      const targetColor = isHighlighted ? this.tmpApricot : this.tmpTeal;
+      mat.color.lerp(targetColor, damp);
+      mat.emissive.lerp(targetColor, damp);
       mat.emissiveIntensity = THREE.MathUtils.lerp(
         mat.emissiveIntensity,
         isHighlighted ? 0.45 : 0.12,
-        dt * 8
+        damp
       );
     });
 
     this.tents.forEach((tent, idx) => {
       const isActive = idx === this.activeExperience;
       const targetScale = isActive ? 1.42 : 1.0;
-      tent.scale.setScalar(THREE.MathUtils.lerp(tent.scale.x, targetScale, dt * 8));
-      const body = tent.getObjectByName('tentBody') as THREE.Mesh | undefined;
-      if (body) {
-        const mat = body.material as THREE.MeshStandardMaterial;
-        mat.color.lerp(isActive ? apricot : teal, dt * 8);
-      }
+      tent.group.scale.setScalar(THREE.MathUtils.lerp(tent.group.scale.x, targetScale, damp));
+      tent.bodyMat.color.lerp(isActive ? this.tmpApricot : this.tmpTeal, damp);
     });
 
     if (!this.reducedMotion && this.flagMesh) {
@@ -832,16 +915,29 @@ export class KarakoramWorld {
     const camZ = lookZ + Math.cos(angle) * kf.distance;
     const camY = kf.height + this.dragPitch;
 
-    this.currentCamPos.lerp(new THREE.Vector3(camX, camY, camZ), damp);
-    this.currentLookAt.lerp(new THREE.Vector3(lookX, lookY, lookZ), damp);
+    this.tmpCamTarget.set(camX, camY, camZ);
+    this.tmpLookTarget.set(lookX, lookY, lookZ);
+    this.currentCamPos.lerp(this.tmpCamTarget, damp);
+    this.currentLookAt.lerp(this.tmpLookTarget, damp);
 
     this.camera.position.copy(this.currentCamPos);
     this.camera.lookAt(this.currentLookAt);
   }
 
-  private start() {
+  private renderOnce() {
+    if (this.disposed || this.contextLost) return;
+    this.updateThemeInterpolation(1);
+    this.updateCamera(1);
+    this.updateAnimatedProps(0, 1);
+    this.renderer.render(this.scene, this.camera);
+  }
+
+  private startLoop() {
     const tick = () => {
-      if (this.disposed) return;
+      if (this.disposed || this.contextLost || document.hidden) {
+        this.rafId = 0;
+        return;
+      }
       this.rafId = requestAnimationFrame(tick);
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const elapsed = this.clock.elapsedTime;
@@ -856,13 +952,55 @@ export class KarakoramWorld {
     this.rafId = requestAnimationFrame(tick);
   }
 
+  private start() {
+    if (this.reducedMotion) {
+      this.renderOnce();
+      return;
+    }
+    this.startLoop();
+  }
+
   public dispose() {
     this.disposed = true;
-    cancelAnimationFrame(this.rafId);
+    if (this.rafId) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = 0;
+    }
+    if (this.resizeTimer) {
+      window.clearTimeout(this.resizeTimer);
+      this.resizeTimer = 0;
+    }
     window.removeEventListener('pointerdown', this.onPointerDown);
     window.removeEventListener('pointermove', this.onPointerMove);
     window.removeEventListener('pointerup', this.onPointerUp);
     window.removeEventListener('resize', this.onResize);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.canvas.removeEventListener('webglcontextlost', this.onContextLost, false);
+    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored, false);
+
+    // Dispose all geometries and materials across the scene graph to prevent GPU memory leaks
+    const disposedGeoms = new Set<THREE.BufferGeometry>();
+    const disposedMats = new Set<THREE.Material>();
+    this.scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (mesh.geometry && !disposedGeoms.has(mesh.geometry)) {
+        mesh.geometry.dispose();
+        disposedGeoms.add(mesh.geometry);
+      }
+      const mat = mesh.material;
+      if (Array.isArray(mat)) {
+        for (const m of mat) {
+          if (m && !disposedMats.has(m)) {
+            m.dispose();
+            disposedMats.add(m);
+          }
+        }
+      } else if (mat && !disposedMats.has(mat)) {
+        mat.dispose();
+        disposedMats.add(mat);
+      }
+    });
+
     this.particleTex.dispose();
     this.renderer.dispose();
   }

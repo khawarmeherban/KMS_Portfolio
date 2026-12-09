@@ -1,5 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
-import { KarakoramCanvas } from './components/KarakoramCanvas';
+/**
+ * Root portfolio layout and state orchestrator.
+ * - Persists Day/Night theme and updates meta theme-color.
+ * - Caches section offsetTop positions (via resize + ResizeObserver) to avoid layout thrash.
+ * - Forwards scroll progress, project hover, and active camp imperatively to KarakoramCanvas
+ *   and CSS --scroll-progress so scrolling/hovering triggers zero full-tree React re-renders.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { KarakoramCanvas, type KarakoramCanvasHandle } from './components/KarakoramCanvas';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
 import { AboutSection } from './components/sections/AboutSection';
@@ -23,9 +30,8 @@ function getInitialTheme(): ThemeMode {
 export default function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [activeSection, setActiveSection] = useState<string>('hero');
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [highlightedProject, setHighlightedProject] = useState<number>(-1);
-  const [activeExperience, setActiveExperience] = useState<number>(0);
+  const worldApiRef = useRef<KarakoramCanvasHandle>(null);
+  const sectionTopsRef = useRef<number[]>(SECTION_IDS.map(() => 0));
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -36,19 +42,22 @@ export default function App() {
     }
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'night' ? '#07181e' : '#eef4f5');
+      metaTheme.setAttribute('content', theme === 'night' ? '#06141a' : '#edf3f5');
     }
   }, [theme]);
+
+  const measureSectionTops = useCallback(() => {
+    sectionTopsRef.current = SECTION_IDS.map((id) => {
+      const el = document.getElementById(id);
+      return el ? el.offsetTop : 0;
+    });
+  }, []);
 
   const computeScrollState = useCallback(() => {
     const scrollY = window.scrollY;
     const vh = window.innerHeight || 1;
     const probeY = scrollY + vh * 0.35;
-
-    const tops = SECTION_IDS.map((id) => {
-      const el = document.getElementById(id);
-      return el ? el.offsetTop : 0;
-    });
+    const tops = sectionTopsRef.current;
 
     let progress = 0;
     let activeIdx = 0;
@@ -68,13 +77,17 @@ export default function App() {
       }
     }
 
-    setScrollProgress(Math.max(0, Math.min(SECTION_IDS.length - 1, progress)));
+    const clamped = Math.max(0, Math.min(SECTION_IDS.length - 1, progress));
+    const normalized = clamped / (SECTION_IDS.length - 1);
+
+    document.documentElement.style.setProperty('--scroll-progress', normalized.toFixed(4));
+    worldApiRef.current?.setScrollProgress(clamped);
     setActiveSection(SECTION_IDS[activeIdx]);
   }, []);
 
   useEffect(() => {
     let rafId = 0;
-    const onScrollOrResize = () => {
+    const onScroll = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = 0;
@@ -82,18 +95,44 @@ export default function App() {
       });
     };
 
+    const onResize = () => {
+      measureSectionTops();
+      onScroll();
+    };
+
+    measureSectionTops();
     computeScrollState();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        measureSectionTops();
+        onScroll();
+      });
+      resizeObserver.observe(document.body);
+    }
+
     return () => {
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      resizeObserver?.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [computeScrollState]);
+  }, [computeScrollState, measureSectionTops]);
 
   const toggleTheme = useCallback(() => {
     setTheme((prev) => (prev === 'day' ? 'night' : 'day'));
+  }, []);
+
+  const handleHoverProject = useCallback((idx: number) => {
+    worldApiRef.current?.setHighlightedProject(idx);
+  }, []);
+
+  const handleActiveExperience = useCallback((idx: number) => {
+    worldApiRef.current?.setActiveExperience(idx);
   }, []);
 
   return (
@@ -106,20 +145,22 @@ export default function App() {
       </a>
 
       <KarakoramCanvas
+        ref={worldApiRef}
         theme={theme}
-        scrollProgress={scrollProgress}
-        highlightedProject={highlightedProject}
-        activeExperience={activeExperience}
         projectCount={PORTFOLIO_CONFIG.projects.length}
         experienceCount={PORTFOLIO_CONFIG.experiences.length}
       />
 
-      <Navbar activeSection={activeSection} theme={theme} onToggleTheme={toggleTheme} />
+      <Navbar
+        activeSection={activeSection}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       <main id="main-content" className="relative z-10">
         <HeroSection />
-        <ProjectsSection onHoverProject={setHighlightedProject} />
-        <ExperienceSection onActiveExperience={setActiveExperience} />
+        <ProjectsSection onHoverProject={handleHoverProject} />
+        <ExperienceSection onActiveExperience={handleActiveExperience} />
         <SkillsSection />
         <AboutSection />
         <ContactSection />

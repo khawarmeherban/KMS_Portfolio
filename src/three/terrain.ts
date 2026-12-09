@@ -1,3 +1,10 @@
+/**
+ * Pure TypeScript procedural terrain math for the Karakoram 3D mountain range.
+ * Zero external libraries — implements deterministic 2D value noise, 5-octave ridged
+ * multifractal noise (for sharp alpine peaks), numerical terrain gradients (for the
+ * apricot gradient-descent simulation), climbing route + tent coordinates, and
+ * floating project diamond anchors.
+ */
 function hash2(x: number, y: number): number {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
   return n - Math.floor(n);
@@ -125,11 +132,14 @@ export function findSummitPoint(): Point3 {
   return { x: bestX, y: bestY, z: bestZ };
 }
 
-export function buildClimbingRoute(tentCount: number): {
+export function buildClimbingRoute(
+  tentCount: number,
+  precomputedSummit?: Point3
+): {
   routePoints: Point3[];
   tentPositions: Point3[];
 } {
-  const summit = findSummitPoint();
+  const summit = precomputedSummit ?? findSummitPoint();
   const routePoints: Point3[] = [];
   const totalSteps = 84;
 

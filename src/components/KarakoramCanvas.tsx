@@ -1,30 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+/**
+ * React wrapper for the fixed full-screen 3D Karakoram canvas.
+ * - Dynamically imports ../three/KarakoramWorld so Three.js is lazy-loaded off the critical path.
+ * - Exposes an imperative ref handle (setScrollProgress, setHighlightedProject, setActiveExperience)
+ *   so scroll & hover updates reach the 3D engine with zero React re-renders.
+ * - Renders a clean SVG alpine ridge fallback if WebGL initialization fails.
+ */
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { KarakoramWorld, ThemeMode } from '../three/KarakoramWorld';
+
+export interface KarakoramCanvasHandle {
+  setScrollProgress: (progress: number) => void;
+  setHighlightedProject: (idx: number) => void;
+  setActiveExperience: (idx: number) => void;
+}
 
 interface KarakoramCanvasProps {
   theme: ThemeMode;
-  scrollProgress: number;
-  highlightedProject: number;
-  activeExperience: number;
   projectCount: number;
   experienceCount: number;
-}
-
-function hasWebGL(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const canvas = document.createElement('canvas');
-    const gl =
-      canvas.getContext('webgl2') ||
-      canvas.getContext('webgl') ||
-      canvas.getContext('experimental-webgl');
-    if (gl && 'getExtension' in gl) {
-      (gl as WebGLRenderingContext).getExtension('WEBGL_lose_context')?.loseContext();
-    }
-    return Boolean(gl);
-  } catch {
-    return false;
-  }
 }
 
 function KarakoramFallback() {
@@ -58,78 +51,83 @@ function KarakoramFallback() {
   );
 }
 
-export function KarakoramCanvas({
-  theme,
-  scrollProgress,
-  highlightedProject,
-  activeExperience,
-  projectCount,
-  experienceCount,
-}: KarakoramCanvasProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const worldRef = useRef<KarakoramWorld | null>(null);
-  const [webglAvailable, setWebglAvailable] = useState(true);
+export const KarakoramCanvas = forwardRef<KarakoramCanvasHandle, KarakoramCanvasProps>(
+  function KarakoramCanvas({ theme, projectCount, experienceCount }, ref) {
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const worldRef = useRef<KarakoramWorld | null>(null);
+    const [webglAvailable, setWebglAvailable] = useState(true);
 
-  useEffect(() => {
-    if (!hasWebGL()) {
-      setWebglAvailable(false);
-      return;
+    // Keep latest imperative values in refs so dynamic import applies fresh state on mount
+    const themeRef = useRef<ThemeMode>(theme);
+    const scrollProgressRef = useRef<number>(0);
+    const highlightedProjectRef = useRef<number>(-1);
+    const activeExperienceRef = useRef<number>(0);
+
+    themeRef.current = theme;
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        setScrollProgress(progress: number) {
+          scrollProgressRef.current = progress;
+          worldRef.current?.setScrollProgress(progress);
+        },
+        setHighlightedProject(idx: number) {
+          highlightedProjectRef.current = idx;
+          worldRef.current?.setHighlightedProject(idx);
+        },
+        setActiveExperience(idx: number) {
+          activeExperienceRef.current = idx;
+          worldRef.current?.setActiveExperience(idx);
+        },
+      }),
+      [],
+    );
+
+    useEffect(() => {
+      let cancelled = false;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      import('../three/KarakoramWorld')
+        .then(({ KarakoramWorld }) => {
+          if (cancelled || !canvasRef.current) return;
+          const world = new KarakoramWorld({
+            canvas: canvasRef.current,
+            theme: themeRef.current,
+            projectCount,
+            experienceCount,
+            reducedMotion,
+          });
+          world.setScrollProgress(scrollProgressRef.current);
+          world.setHighlightedProject(highlightedProjectRef.current);
+          world.setActiveExperience(activeExperienceRef.current);
+          worldRef.current = world;
+        })
+        .catch(() => {
+          if (!cancelled) setWebglAvailable(false);
+        });
+
+      return () => {
+        cancelled = true;
+        worldRef.current?.dispose();
+        worldRef.current = null;
+      };
+    }, [projectCount, experienceCount]);
+
+    useEffect(() => {
+      worldRef.current?.setTheme(theme);
+    }, [theme]);
+
+    if (!webglAvailable) {
+      return <KarakoramFallback />;
     }
 
-    let cancelled = false;
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    import('../three/KarakoramWorld')
-      .then(({ KarakoramWorld }) => {
-        if (cancelled || !canvasRef.current) return;
-        const world = new KarakoramWorld({
-          canvas: canvasRef.current,
-          theme,
-          projectCount,
-          experienceCount,
-          reducedMotion,
-        });
-        world.setScrollProgress(scrollProgress);
-        world.setHighlightedProject(highlightedProject);
-        world.setActiveExperience(activeExperience);
-        worldRef.current = world;
-      })
-      .catch(() => {
-        if (!cancelled) setWebglAvailable(false);
-      });
-
-    return () => {
-      cancelled = true;
-      worldRef.current?.dispose();
-      worldRef.current = null;
-    };
-  }, [projectCount, experienceCount]);
-
-  useEffect(() => {
-    worldRef.current?.setTheme(theme);
-  }, [theme]);
-
-  useEffect(() => {
-    worldRef.current?.setScrollProgress(scrollProgress);
-  }, [scrollProgress]);
-
-  useEffect(() => {
-    worldRef.current?.setHighlightedProject(highlightedProject);
-  }, [highlightedProject]);
-
-  useEffect(() => {
-    worldRef.current?.setActiveExperience(activeExperience);
-  }, [activeExperience]);
-
-  if (!webglAvailable) {
-    return <KarakoramFallback />;
-  }
-
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="fixed inset-0 z-0 h-full w-full touch-pan-y select-none"
-    />
-  );
-}
+    return (
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="fixed inset-0 z-0 h-full w-full touch-pan-y select-none"
+      />
+    );
+  },
+);
