@@ -21,7 +21,7 @@ export function SectionHeading({
         <span className="h-1.5 w-1.5 rounded-full bg-[var(--apricot)]" />
         <span>{eyebrow}</span>
       </div>
-      <h2 className="heading-3d section-display-title text-[var(--text)]">
+      <h2 className="heading-3d section-display-title">
         {title}
       </h2>
       {description && (

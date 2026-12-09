@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.2.5",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "lucide-react": "^0.475.0",

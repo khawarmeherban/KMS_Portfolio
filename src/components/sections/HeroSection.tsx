@@ -44,7 +44,7 @@ export function HeroSection() {
           </div>
 
           {/* Monumental fluid display typography */}
-          <h1 className="heading-3d hero-display-title text-[var(--text)]">
+          <h1 className="heading-3d hero-display-title">
             {brand.fullName}
           </h1>
 

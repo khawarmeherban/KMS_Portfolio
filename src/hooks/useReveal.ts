@@ -1,14 +1,16 @@
 /**
- * Lightweight IntersectionObserver scroll-reveal hook.
- * Triggers once when an element enters the viewport and immediately reveals
- * under prefers-reduced-motion.
+ * Reliable IntersectionObserver scroll-reveal hook.
+ * Uses threshold: 0 with generous vertical rootMargin so tall multi-screen sections
+ * (like Projects, Skills, and About) always trigger immediately upon approaching the
+ * viewport and can never remain stuck invisible.
  */
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 
-export function useReveal<T extends HTMLElement = HTMLDivElement>(
-  threshold = 0.08,
-): { ref: RefObject<T | null>; visible: boolean } {
+export function useReveal<T extends HTMLElement = HTMLDivElement>(): {
+  ref: RefObject<T | null>;
+  visible: boolean;
+} {
   const ref = useRef<T | null>(null);
   const [visible, setVisible] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -23,19 +25,26 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(
       return;
     }
 
+    // Immediate viewport check in case the section is already partially on screen
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 120 && rect.bottom > -120) {
+      setVisible(true);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
+        if (entries.some((entry) => entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 80)) {
           setVisible(true);
           observer.disconnect();
         }
       },
-      { threshold, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0, rootMargin: '120px 0px 120px 0px' },
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [threshold, visible]);
+  }, [visible]);
 
   return { ref, visible };
 }
