@@ -92,13 +92,12 @@ export function VoluntaryServiceSection({ onPreviewCertificate }: VoluntaryServi
                     setExpandedId(stop.id);
                   }
                 }}
-                className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color] duration-200 ${
-                  isOngoing
-                    ? 'border-[var(--apricot)] bg-[var(--surface-glass-strong)]'
-                    : isSelected
-                      ? 'border-[var(--teal)] bg-[var(--surface-glass-strong)]'
-                      : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--teal)]'
-                }`}
+                className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color] duration-200 ${isOngoing
+                  ? 'border-[var(--apricot)] bg-[var(--surface-glass-strong)]'
+                  : isSelected
+                    ? 'border-[var(--teal)] bg-[var(--surface-glass-strong)]'
+                    : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:border-[var(--teal)]'
+                  }`}
               >
                 <div className="min-w-0">
                   <span className="block font-mono text-[11px] font-bold text-[var(--teal)]">
@@ -127,15 +126,14 @@ export function VoluntaryServiceSection({ onPreviewCertificate }: VoluntaryServi
           ref={udaanTilt.ref}
           onMouseMove={udaanTilt.onMouseMove}
           onMouseLeave={udaanTilt.onMouseLeave}
-          className={`tilt-card relative overflow-hidden rounded-2xl border border-[var(--border-strong)] border-l-4 border-l-[var(--apricot)] bg-[var(--surface-subtle)] p-5 shadow-md sm:p-7 ${
-            udaanHighlighted ? 'ring-2 ring-[var(--apricot)]' : ''
-          }`}
+          className={`tilt-card relative overflow-hidden rounded-2xl border border-[var(--border-strong)] border-l-4 border-l-[var(--apricot)] bg-[var(--surface-subtle)] p-5 shadow-md sm:p-7 ${udaanHighlighted ? 'ring-2 ring-[var(--apricot)]' : ''
+            }`}
         >
 
           <svg
             aria-hidden="true"
             viewBox="0 0 220 220"
-            className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 opacity-15"
+            className="animate-orbit-slow pointer-events-none absolute -top-10 -right-10 h-48 w-48 opacity-20"
           >
             <circle
               cx="110"
@@ -153,8 +151,11 @@ export function VoluntaryServiceSection({ onPreviewCertificate }: VoluntaryServi
           <div style={{ transform: 'translateZ(20px)' }} className="relative">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--apricot)] bg-[var(--surface)] px-3 py-1 text-xs font-extrabold text-[var(--text)]">
-                  <span className="h-2 w-2 rounded-full bg-[var(--apricot)]" />
+                <span className="inline-flex items-center gap-2 rounded-full border border-[var(--apricot)] bg-[var(--surface)] px-3 py-1 text-xs font-extrabold text-[var(--text)]">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[var(--apricot)]" />
+                    <span className="relative h-2 w-2 rounded-full bg-[var(--apricot)]" />
+                  </span>
                   Ongoing commitment · {community.period}
                 </span>
                 <span className="alpine-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold text-[var(--teal)]">
@@ -237,9 +238,8 @@ export function VoluntaryServiceSection({ onPreviewCertificate }: VoluntaryServi
               return (
                 <article
                   key={entry.id}
-                  className={`relative rounded-2xl border bg-[var(--surface-subtle)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--teal)] ${
-                    isOpen ? 'border-[var(--apricot)]/70 shadow-md' : 'border-[var(--border)]'
-                  }`}
+                  className={`relative rounded-2xl border bg-[var(--surface-subtle)] transition-[border-color,box-shadow] duration-200 hover:border-[var(--teal)] ${isOpen ? 'border-[var(--apricot)]/70 shadow-md' : 'border-[var(--border)]'
+                    }`}
                 >
                   <button
                     type="button"

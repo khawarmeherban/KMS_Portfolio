@@ -141,19 +141,26 @@ function ProjectCard3D({
               d="M0 122 Q 95 74, 180 102 T 325 70 T 360 90"
               fill="none"
               stroke="var(--apricot)"
-              strokeWidth="1"
-              strokeDasharray="4 5"
+              strokeWidth="1.2"
+              strokeDasharray="5 7"
+              className="animate-signal-dash"
             />
-            <circle cx="312" cy="30" r="40" fill="none" stroke="var(--teal)" strokeWidth="1" />
-            <circle
-              cx="312"
-              cy="30"
-              r="22"
-              fill="none"
-              stroke="var(--apricot)"
-              strokeWidth="1"
-              strokeDasharray="3 4"
-            />
+            <g className="animate-orbit-slow" style={{ transformOrigin: '312px 30px' }}>
+              <circle cx="312" cy="30" r="40" fill="none" stroke="var(--teal)" strokeWidth="1" strokeDasharray="6 8" />
+              <circle cx="352" cy="30" r="2.5" fill="var(--teal)" />
+            </g>
+            <g className="animate-orbit-reverse" style={{ transformOrigin: '312px 30px' }}>
+              <circle
+                cx="312"
+                cy="30"
+                r="22"
+                fill="none"
+                stroke="var(--apricot)"
+                strokeWidth="1"
+                strokeDasharray="3 5"
+              />
+              <circle cx="312" cy="8" r="2" fill="var(--apricot)" />
+            </g>
           </svg>
 
           <div

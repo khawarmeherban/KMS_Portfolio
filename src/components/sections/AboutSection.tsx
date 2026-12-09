@@ -164,14 +164,38 @@ export function AboutSection() {
             onMouseLeave={portraitTilt.onMouseLeave}
             className="alpine-panel tilt-card overflow-hidden rounded-2xl lg:col-span-4"
           >
-            <div className="aspect-[4/4.3] w-full overflow-hidden bg-[var(--surface)]">
+            <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-[var(--surface)]">
               <img
                 src={brand.portraits.studio}
                 alt="Khawar Meherban Shah — AI Engineer and Full-Stack Developer"
                 loading="lazy"
                 decoding="async"
-                className="h-full w-full object-cover object-top"
+                className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-[1.03]"
               />
+              {/* Holographic corner brackets + live pulse badge */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 left-3 h-4 w-4 border-t-2 border-l-2 border-[var(--teal)]/80"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-3 h-4 w-4 border-t-2 border-r-2 border-[var(--apricot)]/80"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-[var(--apricot)]/80"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 border-r-2 border-b-2 border-[var(--teal)]/80"
+              />
+              <div className="absolute bottom-3.5 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-glass-strong)] px-3 py-1 font-mono text-[11px] font-bold whitespace-nowrap text-[var(--text)] shadow-md backdrop-blur-md">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[var(--teal)]" />
+                  <span className="relative h-2 w-2 rounded-full bg-[var(--teal)]" />
+                </span>
+                Karakoram · AI &amp; Web
+              </div>
             </div>
 
             <div className="space-y-3 p-5">

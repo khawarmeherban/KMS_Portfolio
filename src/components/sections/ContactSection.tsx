@@ -283,7 +283,7 @@ export function ContactSection() {
                   <button
                     type="submit"
                     disabled={status === 'submitting'}
-                    className="btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm disabled:opacity-60"
+                    className="btn-primary btn-shimmer inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm disabled:opacity-60"
                   >
                     <Send className="h-4 w-4" />
                     {status === 'submitting'
@@ -381,9 +381,63 @@ export function ContactSection() {
                     <span>Summit · Karakoram</span>
                   </div>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--teal)]/35 bg-[var(--teal)]/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--teal)]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--teal)]" />
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[var(--teal)]" />
+                      <span className="relative h-2 w-2 rounded-full bg-[var(--teal)]" />
+                    </span>
                     Available
                   </span>
+                </div>
+
+                {/* Creative 2D/3D Summit Signal Beacon Visualizer */}
+                <div className="relative mx-auto my-4 flex h-32 w-full items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)]">
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 240 120"
+                    className="h-full w-full"
+                  >
+                    <g className="animate-orbit-slow" style={{ transformOrigin: '120px 60px' }}>
+                      <circle
+                        cx="120"
+                        cy="60"
+                        r="48"
+                        fill="none"
+                        stroke="var(--teal)"
+                        strokeOpacity="0.35"
+                        strokeWidth="1"
+                        strokeDasharray="5 7"
+                      />
+                      <circle cx="168" cy="60" r="3" fill="var(--teal)" />
+                    </g>
+                    <g className="animate-orbit-reverse" style={{ transformOrigin: '120px 60px' }}>
+                      <circle
+                        cx="120"
+                        cy="60"
+                        r="30"
+                        fill="none"
+                        stroke="var(--apricot)"
+                        strokeOpacity="0.4"
+                        strokeWidth="1"
+                        strokeDasharray="3 5"
+                      />
+                      <circle cx="120" cy="30" r="2.5" fill="var(--apricot)" />
+                    </g>
+                    <path
+                      d="M16 98 L68 58 L96 74 L120 44 L148 76 L176 56 L224 98"
+                      fill="none"
+                      stroke="var(--teal)"
+                      strokeOpacity="0.45"
+                      strokeWidth="1.5"
+                      strokeDasharray="4 5"
+                      className="animate-signal-dash"
+                    />
+                    <circle cx="120" cy="60" r="14" fill="var(--teal)" fillOpacity="0.14" />
+                    <circle cx="120" cy="60" r="5" fill="var(--apricot)" />
+                  </svg>
+                  <span
+                    aria-hidden="true"
+                    className="animate-pulse-ring pointer-events-none absolute h-10 w-10 rounded-full border border-[var(--apricot)]/70"
+                  />
                 </div>
 
                 <p className="mt-3 leading-relaxed text-[var(--muted)]">

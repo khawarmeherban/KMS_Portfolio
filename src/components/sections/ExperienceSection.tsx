@@ -84,6 +84,12 @@ function CampCard3D({
             : 'border-[var(--teal)] bg-[var(--surface-glass-strong)] text-[var(--teal)] hover:scale-105'
         }`}
       >
+        {isOpen && (
+          <span
+            aria-hidden="true"
+            className="animate-pulse-ring pointer-events-none absolute -inset-1.5 rounded-full border-2 border-[var(--apricot)]"
+          />
+        )}
         0{campIndex + 1}
       </button>
 
@@ -391,7 +397,8 @@ export function ExperienceSection({ onActiveExperience }: ExperienceSectionProps
                     fill="none"
                     stroke="var(--border-strong)"
                     strokeWidth="2"
-                    strokeDasharray="4 4"
+                    strokeDasharray="4 6"
+                    className="animate-signal-dash"
                   />
                   <path
                     d="M 10 56 L 52 46 L 94 38 L 136 28 L 178 20 L 220 12"

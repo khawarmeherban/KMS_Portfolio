@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { PORTFOLIO_CONFIG, type ServiceItem } from '../../data/portfolio';
 import { useReveal } from '../../hooks/useReveal';
+import { useTilt3D } from '../../hooks/useTilt3D';
 import { SectionHeading } from '../ui/SectionHeading';
 import type { SkillNodeInput } from '../ui/SkillWordSphere';
 
@@ -45,6 +46,61 @@ const SERVICE_ICONS: Record<ServiceItem['icon'], typeof Brain> = {
   workflow: Workflow,
   cpu: Cpu,
 };
+
+function ServiceCard3D({ service, isLast }: { service: ServiceItem; isLast: boolean }) {
+  const Icon = SERVICE_ICONS[service.icon];
+  const tilt = useTilt3D<HTMLElement>({ maxTilt: isLast ? 3.5 : 6, scale: 1.01 });
+
+  return (
+    <article
+      ref={tilt.ref}
+      data-no-canvas-drag="true"
+      onMouseMove={tilt.onMouseMove}
+      onMouseLeave={tilt.onMouseLeave}
+      className={`alpine-panel tilt-card flex flex-col justify-between overflow-hidden rounded-2xl p-5 sm:p-6 ${
+        isLast
+          ? 'border-l-4 border-l-[var(--apricot)] sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-8'
+          : ''
+      }`}
+    >
+      <div className={isLast ? 'relative z-[3] lg:flex lg:items-start lg:gap-4' : 'relative z-[3]'}>
+        <div className="mb-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--teal)] lg:mb-0">
+          <Icon className="h-5 w-5" />
+        </div>
+        <div className={isLast ? '' : 'lg:mt-4'}>
+          {isLast && (
+            <span className="mb-1 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wider text-[var(--apricot)] uppercase">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[var(--apricot)]" />
+                <span className="relative h-2 w-2 rounded-full bg-[var(--apricot)]" />
+              </span>
+              Featured Specialty
+            </span>
+          )}
+          <h4 className="heading-3d-sm text-lg text-[var(--text)]">{service.title}</h4>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
+            {service.description}
+          </p>
+        </div>
+      </div>
+
+      <div
+        className={`relative z-[3] mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3.5 ${
+          isLast ? 'lg:mt-0 lg:shrink-0 lg:border-t-0 lg:pt-0' : ''
+        }`}
+      >
+        {service.focusTags.map((tag) => (
+          <span
+            key={tag}
+            className="alpine-chip rounded-md px-2.5 py-1 text-xs font-semibold"
+          >
+            {tag}
+          </span>
+        ))}
+      </div>
+    </article>
+  );
+}
 
 export function SkillsSection() {
   const { skillCategories, services } = PORTFOLIO_CONFIG;
@@ -222,53 +278,13 @@ export function SkillsSection() {
           </h3>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((service, idx) => {
-              const Icon = SERVICE_ICONS[service.icon];
-              const isLast = idx === services.length - 1;
-              return (
-                <article
-                  key={service.id}
-                  data-no-canvas-drag="true"
-                  className={`alpine-panel flex flex-col justify-between rounded-2xl p-5 sm:p-6 ${
-                    isLast
-                      ? 'border-l-4 border-l-[var(--apricot)] sm:col-span-2 lg:col-span-3 lg:flex-row lg:items-center lg:gap-8'
-                      : ''
-                  }`}
-                >
-                  <div className={isLast ? 'lg:flex lg:items-start lg:gap-4' : ''}>
-                    <div className="mb-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--teal)] lg:mb-0">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <div className={isLast ? '' : 'lg:mt-4'}>
-                      {isLast && (
-                        <span className="mb-1 inline-block font-mono text-[11px] font-semibold tracking-wider text-[var(--apricot)] uppercase">
-                          Featured Specialty
-                        </span>
-                      )}
-                      <h4 className="heading-3d-sm text-lg text-[var(--text)]">{service.title}</h4>
-                      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--muted)]">
-                        {service.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`mt-4 flex flex-wrap gap-1.5 border-t border-[var(--border)] pt-3.5 ${
-                      isLast ? 'lg:mt-0 lg:shrink-0 lg:border-t-0 lg:pt-0' : ''
-                    }`}
-                  >
-                    {service.focusTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="alpine-chip rounded-md px-2.5 py-1 text-xs font-semibold"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </article>
-              );
-            })}
+            {services.map((service, idx) => (
+              <ServiceCard3D
+                key={service.id}
+                service={service}
+                isLast={idx === services.length - 1}
+              />
+            ))}
           </div>
         </div>
       </div>

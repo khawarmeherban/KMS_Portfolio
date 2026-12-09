@@ -21,13 +21,14 @@ import { useTilt3D } from '../../hooks/useTilt3D';
 export function HeroSection() {
   const { brand, links } = PORTFOLIO_CONFIG;
   const plinthTilt = useTilt3D<HTMLDivElement>({ maxTilt: 4.5, scale: 1.008 });
+  const emblemTilt = useTilt3D<HTMLDivElement>({ maxTilt: 10, scale: 1.03 });
 
   return (
     <section
       id="hero"
       className="relative z-10 flex min-h-[100svh] flex-col justify-between pt-28 pb-8 sm:pt-32 md:pb-10"
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-1 items-start px-4 pb-28 sm:px-8 sm:pb-36 md:items-center md:pb-10">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 items-start justify-between gap-10 px-4 pb-28 sm:px-8 sm:pb-36 md:items-center md:pb-10">
         <div className="relative max-w-xl lg:max-w-[36rem]">
           {/* Soft radial legibility scrim so Day-mode text never washes out over bright snow peaks */}
           <div
@@ -69,7 +70,7 @@ export function HeroSection() {
                 <div className="mt-5 flex flex-wrap items-center gap-3">
                   <a
                     href="#projects"
-                    className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm"
+                    className="btn-primary btn-shimmer inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm"
                   >
                     See my projects
                     <ArrowDownRight className="h-4 w-4" />
@@ -131,6 +132,80 @@ export function HeroSection() {
                   </a>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Creative Floating 3D Orbital AI-Karakoram Emblem (desktop right) */}
+        <div className="animate-card-float hidden xl:flex xl:flex-col xl:items-center">
+          <div
+            ref={emblemTilt.ref}
+            data-no-canvas-drag="true"
+            onMouseMove={emblemTilt.onMouseMove}
+            onMouseLeave={emblemTilt.onMouseLeave}
+            className="alpine-panel tilt-card relative flex h-56 w-56 flex-col items-center justify-center overflow-hidden rounded-full p-4 text-center"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 220 220"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              <g className="animate-orbit-slow" style={{ transformOrigin: '110px 110px' }}>
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="96"
+                  fill="none"
+                  stroke="var(--teal)"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                  strokeDasharray="6 8"
+                />
+                <circle cx="110" cy="14" r="4" fill="var(--apricot)" />
+              </g>
+              <g className="animate-orbit-reverse" style={{ transformOrigin: '110px 110px' }}>
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="76"
+                  fill="none"
+                  stroke="var(--apricot)"
+                  strokeOpacity="0.4"
+                  strokeWidth="1"
+                  strokeDasharray="3 6"
+                />
+                <circle cx="186" cy="110" r="3" fill="var(--teal)" />
+              </g>
+              {/* Stylized Karakoram peak vector */}
+              <path
+                d="M58 134 L94 82 L112 104 L134 72 L164 134"
+                fill="none"
+                stroke="var(--teal)"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="opacity-75"
+              />
+              <path
+                d="M94 82 L101 94 L108 88"
+                fill="none"
+                stroke="var(--apricot)"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <div className="relative z-[3] mt-16 flex flex-col items-center">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold tracking-widest text-[var(--teal)] uppercase">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-pulse-ring absolute inset-0 rounded-full bg-[var(--apricot)]" />
+                  <span className="relative h-2 w-2 rounded-full bg-[var(--apricot)]" />
+                </span>
+                KMS · STUDIO
+              </span>
+              <span className="mt-0.5 font-mono text-[11px] text-[var(--muted)]">
+                LLMs · CV · 3D Web
+              </span>
             </div>
           </div>
         </div>

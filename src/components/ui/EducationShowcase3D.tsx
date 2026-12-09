@@ -344,11 +344,27 @@ export function EducationShowcase3D() {
                   stroke="var(--border-strong)"
                   strokeWidth="1"
                   strokeDasharray="4 5"
+                  className="animate-orbit-slow"
+                  style={{ transformOrigin: '140px 120px' }}
                 />
                 <circle cx="140" cy="120" r="50" fill="none" stroke="var(--border)" strokeWidth="1" />
                 <circle cx="140" cy="120" r="26" fill="none" stroke="var(--border)" strokeWidth="1" />
                 <line x1="140" y1="36" x2="140" y2="204" stroke="var(--border)" strokeWidth="1" />
                 <line x1="56" y1="120" x2="224" y2="120" stroke="var(--border)" strokeWidth="1" />
+                {/* Live radar sweep beam */}
+                <g className="animate-radar-sweep" style={{ transformOrigin: '140px 120px' }}>
+                  <line
+                    x1="140"
+                    y1="120"
+                    x2="140"
+                    y2="46"
+                    stroke="var(--apricot)"
+                    strokeOpacity="0.55"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="140" cy="46" r="2.5" fill="var(--apricot)" fillOpacity="0.8" />
+                </g>
                 <polygon
                   points="140,52 206,120 140,186 74,120"
                   fill="var(--teal)"
