@@ -9,8 +9,10 @@ import {
   ArrowUpRight,
   CheckCircle2,
   Clock,
+  Facebook,
   Flag,
   Github,
+  Instagram,
   Linkedin,
   Mail,
   MapPin,
@@ -297,10 +299,10 @@ export function ContactSection() {
                 </div>
               </form>
 
-              <div className="mt-6 grid gap-2.5 border-t border-[var(--border)] pt-5 sm:grid-cols-3">
+              <div className="mt-6 grid gap-2.5 border-t border-[var(--border)] pt-5 sm:grid-cols-2 lg:grid-cols-3">
                 <a
                   href={`mailto:${links.email}`}
-                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)] sm:col-span-2 lg:col-span-1"
                 >
                   <span className="flex items-center gap-2 truncate">
                     <Mail className="h-4 w-4 shrink-0 text-[var(--teal)]" />
@@ -331,6 +333,32 @@ export function ContactSection() {
                   <span className="flex items-center gap-2">
                     <Github className="h-4 w-4 text-[var(--teal)]" />
                     <span>GitHub</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                </a>
+
+                <a
+                  href={links.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Facebook className="h-4 w-4 text-[var(--teal)]" />
+                    <span>Facebook</span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--muted)]" />
+                </a>
+
+                <a
+                  href={links.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="alpine-chip flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-xs font-semibold transition-colors hover:border-[var(--teal)]"
+                >
+                  <span className="flex items-center gap-2">
+                    <Instagram className="h-4 w-4 text-[var(--teal)]" />
+                    <span>Instagram</span>
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-[var(--muted)]" />
                 </a>

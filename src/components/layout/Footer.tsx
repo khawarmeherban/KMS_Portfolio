@@ -2,7 +2,7 @@
  * Site footer displaying brand identity, quick section links, and social profiles.
  * Library: lucide-react — crisp inline SVG icons (ArrowUp, Github, Linkedin, Mail).
  */
-import { ArrowUp, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowUp, Facebook, Github, Instagram, Linkedin, Mail } from 'lucide-react';
 import { PORTFOLIO_CONFIG } from '../../data/portfolio';
 
 export function Footer() {
@@ -58,6 +58,24 @@ export function Footer() {
             className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
           >
             <Linkedin className="h-4 w-4" />
+          </a>
+          <a
+            href={links.facebook}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
+          >
+            <Facebook className="h-4 w-4" />
+          </a>
+          <a
+            href={links.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors hover:border-[var(--teal)] hover:text-[var(--teal)]"
+          >
+            <Instagram className="h-4 w-4" />
           </a>
           <a
             href={`mailto:${links.email}`}

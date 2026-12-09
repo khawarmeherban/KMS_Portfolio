@@ -8,7 +8,9 @@ import {
   ArrowDown,
   ArrowDownRight,
   Download,
+  Facebook,
   Github,
+  Instagram,
   Linkedin,
   Mail,
   Mountain,
@@ -101,6 +103,24 @@ export function HeroSection() {
                   >
                     <Linkedin className="h-4 w-4 text-[var(--teal)]" />
                     LinkedIn
+                  </a>
+                  <a
+                    href={links.facebook}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--teal)]"
+                  >
+                    <Facebook className="h-4 w-4 text-[var(--teal)]" />
+                    Facebook
+                  </a>
+                  <a
+                    href={links.instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-[var(--teal)]"
+                  >
+                    <Instagram className="h-4 w-4 text-[var(--teal)]" />
+                    Instagram
                   </a>
                   <a
                     href={`mailto:${links.email}`}

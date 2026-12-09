@@ -9,6 +9,8 @@ export interface SocialLinks {
   github: string;
   githubRepos: string;
   linkedin: string;
+  facebook: string;
+  instagram: string;
   email: string;
 }
 
@@ -118,6 +120,8 @@ export const PORTFOLIO_CONFIG = {
     github: 'https://github.com/khawarmeherban',
     githubRepos: 'https://github.com/khawarmeherban?tab=repositories',
     linkedin: 'https://www.linkedin.com/in/khawar-shah/',
+    facebook: 'https://www.facebook.com/khawar.shah.6/',
+    instagram: 'https://www.instagram.com/itx.xkms/',
     email: import.meta.env.VITE_CONTACT_EMAIL || 'khawarmeherban@gmail.com',
     resumeUrl: import.meta.env.VITE_RESUME_URL || withBase('resume/Khawar_Meherban_Shah_CV.pdf'),
   } as SocialLinks & { resumeUrl: string },
